@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ptech.gemp.mappers.CompanyMapper">
+	
+	<resultMap id="rmCompany" type="com.ptech.gemp.domain._Company">
+		<result property="id_empresa" column="id_empresa" />
+		<result property="nro_documento_empresa" column="nro_documento_empresa" />
+		<result property="tipo_doc_empresa" column="tipo_doc_empresa" />
+		<result property="nombre_comercial_empresa" column="nombre_comercial_empresa" />
+		<result property="codigo_ubigeo_empresa" column="codigo_ubigeo_empresa" />
+		<result property="direccion_empresa" column="direccion_empresa" />
+		<result property="razon_social_empresa" column="razon_social_empresa" />
+		<result property="usuario_sol_empresa" column="usuario_sol_empresa" />
+		<result property="pass_sol_empresa" column="pass_sol_empresa" />
+		<result property="pass_firma_empresa" column="pass_firma_empresa" />
+		<result property="idubigeo" column="idubigeo" />
+		<result property="urlimagen" column="urlimagen" />
+		<result property="urlarchivo" column="urlarchivo" />
+		<result property="logo" column="logo" />
+		<result property="archivo" column="archivo" />
+		<result property="estado" column="estado" />
+	    <result property="tipo_documento" column="tipo_documento" />
+	    <result property="tipo_empresa" column="tipo_empresa" />
+		<association property="tipo_empresas" javaType="com.ptech.gemp.domain._Tipo_Empresa"
+			column="id_tipo_empresa" resultMap="rmTipoEmpresa" />
+		<association property="ubigeo" javaType="com.ptech.gemp.domain.Ubigeo"
+			column="idubigeo" resultMap="rmUbigeo" />
+	</resultMap>
+
+	<resultMap id="rmTipoEmpresa" type="com.ptech.gemp.domain._Tipo_Empresa">
+        <result property="id_tipo_empresa"   column="id_tipo_empresa" />
+        <result property="descripcion"   column="descripcion" />
+        <result property="cod_tipo_empresa"   column="cod_tipo_empresa" />
+        <collection property="tipo_centro_costo_empresa" ofType="com.ptech.gemp.domain._Tipo_Centro_Costo_Empresa"
+			column="id_tipo_empresa" resultMap="rmTipoCentroCostoEmpresa" javaType="ArrayList"/>
+    </resultMap>
+    
+    <resultMap id="rmTipoCentroCostoEmpresa" type="com.ptech.gemp.domain._Tipo_Centro_Costo_Empresa">
+        <result property="id_tipo_empresa"   column="id_tipo_empresa" />
+        <result property="id_tipo_centro_costo_empresa"   column="id_tipo_centro_costo_empresa" />
+        <association property="tipo_centro_costo" javaType="com.ptech.gemp.domain._Tipo_Centro_Costo"
+			column="id_tipo_centro_costo" resultMap="rmTipoCentroCosto" />
+    </resultMap>
+    
+    <resultMap id="rmTipoCentroCosto" type="com.ptech.gemp.domain._Tipo_Centro_Costo">
+        <result property="id_tipo_centro_costo"   column="id_tipo_centro_costo" />
+        <result property="codigo"   column="codigo" />
+        <result property="descripcion"   column="descripciontcc" />
+        <result property="cuenta_egreso"   column="cuenta_egreso" />
+        <result property="cuenta_ingreso"   column="cuenta_ingreso" />    
+        <result property="cuenta_consumo"   column="cuenta_consumo" />          
+    </resultMap>
+
+	<resultMap id="rmUbigeo" type="com.ptech.gemp.domain.Ubigeo">
+        <result property="idubigeo"   column="idubigeo" />
+        <result property="departamento"   column="departamento" />
+        <result property="provincia"   column="provincia" />
+        <result property="distrito"   column="distrito" />
+        <result property="estado"   column="estado" />
+        <result property="codigo"   column="codigo" />
+    </resultMap>
+        
+
+	<select id="retornaEmpresaPorIdempresa" resultMap="rmCompany">
+		select c.id_empresa, c.nro_documento_empresa, c.tipo_doc_empresa, c.nombre_comercial_empresa, c.codigo_ubigeo_empresa, c.direccion_empresa, c.razon_social_empresa, c.urlimagen, c.logo, c.urlarchivo, c.archivo,
+		u.idubigeo, u.departamento, u.provincia, u.distrito, u.estado, u.codigo,
+		c.pass_sol_empresa,c.pass_firma_empresa,c.usuario_sol_empresa,c.estado,c.tipo_empresa 
+		from company c 
+		left join ubigeo u on c.idubigeo = u.idubigeo
+		where c.id_empresa=#{param.id_empresa}
+	</select>
+	
+	<select id="retornaEmpresaPorIdempresaSinImg" resultMap="rmCompany">
+		select c.id_empresa, c.nro_documento_empresa, c.tipo_doc_empresa, c.nombre_comercial_empresa, c.codigo_ubigeo_empresa, c.direccion_empresa, c.razon_social_empresa, c.archivo,
+		u.idubigeo, u.departamento, u.provincia, u.distrito, u.estado, u.codigo,
+		c.pass_sol_empresa,c.pass_firma_empresa,c.usuario_sol_empresa,c.estado,c.tipo_empresa 
+		from company c 
+		left join ubigeo u on c.idubigeo = u.idubigeo
+		where c.id_empresa=#{param.id_empresa}
+	</select>
+	
+	<select id="retornarTipo_Centro_CostosxEmpresa" resultMap="rmCompany">
+		select c.id_empresa, c.nombre_comercial_empresa, c.tipo_empresa,
+       			te.id_tipo_empresa, te.descripcion,
+       			tcce.id_tipo_centro_costo_empresa, 
+       			tcc.descripcion as descripciontcc, tcc.id_tipo_centro_costo, 
+       			tcc.cuenta_ingreso,tcc.cuenta_egreso,tcc.cuenta_consumo    
+		from company c
+			inner join tipo_empresa te on c.tipo_empresa = te.cod_tipo_empresa
+			inner join tipo_centro_costo_empresa tcce on te.id_tipo_empresa = tcce.id_tipo_empresa
+			inner join tipo_centro_costo tcc on tcce.id_tipo_centro_costo_empresa = tcc.id_tipo_centro_costo
+		where c.id_empresa =#{param.id_empresa}  
+		order by tcc.orden 
+	</select> 
+	
+	
+	<select id="listEmpresaxIdUsuario" resultMap="rmCompany">
+	    select c.id_empresa, c.nro_documento_empresa , c.tipo_doc_empresa , c.nombre_comercial_empresa , c.codigo_ubigeo_empresa ,
+		       c.direccion_empresa , c.razon_social_empresa , c.usuario_sol_empresa , c.pass_sol_empresa , c.pass_firma_empresa ,
+		       c.estado, c.idubigeo, c.pass_firma_empresa , c.logo ,c.urlimagen ,c.urlarchivo ,c.archivo ,c.fecha_expiracion ,
+		       c.tipo_empresa ,c.habilitado 
+		from company c 
+	    inner join userempresa ue on c.id_empresa = ue.id_empresa
+	    inner join usuarios u on ue.id_usuarios = u.id_usuarios
+	    where u.id_usuarios = #{param.id_usuarios} 
+	</select>
+	    
+    <select id="listEmpresa" resultMap="rmCompany">
+	    select c.* ,tdoc.descripcion as tipo_documento 
+		from company c 
+	    inner join sutipodocumentoidentidad tdoc on tdoc.codigosunat =c.tipo_doc_empresa 
+	     order by c.id_empresa 
+	</select>
+		
+</mapper>

@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ptech.gemp.mappers.DocumentoMapper">
+	
+	<resultMap id="rmDocumento" type="com.ptech.gemp.domain.Documento">
+		<result property="id_doc" column="id_doc" />
+		<result property="serie_doc" column="serie_doc" />
+		<result property="nro_doc" column="nro_doc" />
+		<result property="cod_prov_cli" column="cod_prov_cli" />
+		<result property="razon_social" column="razon_social" />
+		<result property="fecha_doc" column="fecha_doc" />
+		<result property="total_doc_mn" column="total_doc_mn" />
+		<result property="total_doc_me" column="total_doc_me" />
+		<result property="fecha_operacion" column="fecha_operacion" />
+		<result property="fecha_emision" column="fecha_emision" />
+		<result property="fecha_vcto" column="fecha_vcto" />
+		<result property="total_igv" column="total_igv" />
+		<result property="total_isc" column="total_isc" />
+		<result property="estado" column="estado" />
+		<result property="tipo_moneda" column="tipo_moneda" />
+		<result property="id_ingreso" column="id_ingreso" />
+		<result property="id_almacen" column="id_almacen" />
+		<result property="base_impo_mn" column="base_impo_mn" />
+		<result property="tipo_cambio" column="tipo_cambio" />
+		<result property="tipo_doc" column="tipo_doc" />
+
+			
+	</resultMap>
+
+	
+	<resultMap id="rmProducto" type="com.ptech.gemp.domain._Producto">
+		<result property="codigo_producto" column="codigo_producto" />
+		<result property="desc_producto" column="desc_producto" />
+	</resultMap>
+	
+	<resultMap id="rmDocumentofac" type="com.ptech.gemp.domain._DocumentoCpe">
+		<result property="id_documento" column="id_documento" />
+		<result property="id_empresa" column="id_empresa" />
+		<result property="total_gravadas" column="total_gravadas" />
+		<result property="total_inafecta" column="total_inafecta" />
+		<result property="total_exoneradas" column="total_exoneradas" />
+		<result property="total_gratuitas" column="total_gratuitas" />
+		<result property="total_percepciones" column="total_percepciones" />
+		<result property="total_retenciones" column="total_retenciones" />
+		<result property="total_detracciones" column="total_detracciones" />
+		<result property="total_bonificaciones" column="total_bonificaciones" />
+		<result property="total_descuento" column="total_descuento" />
+		<result property="sub_total" column="sub_total" />
+		<result property="id_cliente_cpe" column="id_cliente" />
+		<result property="serie_comprobante" column="serie_comprobante" />
+		<result property="nro_comprobante" column="nro_comprobante" />
+		<result property="fecha_documento" column="fecha_documento" />
+		<result property="fecha_vto" column="fecha_vto" />
+		<result property="cod_moneda" column="cod_moneda" />
+		<result property="estado" column="estado" />
+		<result property="observacion" column="observacion" />
+		<result property="cod_tipo_documento" column="cod_tipo_documento" />
+		<result property="tipo_operacion" column="tipo_operacion" />
+		<result property="total_igv" column="total_igv" />
+		<result property="total_isc" column="total_isc" />
+		<result property="total_otr_imp" column="total_otr_imp" />
+		<result property="total" column="total" />
+		<result property="estado_pagado" column="estado_pagado" />
+		<result property="tipo_cambio" column="tipo_cambio" />
+		<result property="tipo_cambio" column="tipo_cambio" />
+		<result property="porcentaje_descuento" column="porcentaje_descuento" />
+		
+		<association property="clientes" javaType="com.ptech.gemp.domain._Clientes"
+			column="id_cliente" resultMap="rmCliente" />
+		<association property="company" javaType="com.ptech.gemp.domain._Company"
+			column="id_empresa" resultMap="rmCompany" />
+
+		
+	</resultMap>
+	
+	<resultMap id="rmDocumentoGemp" type="com.ptech.gemp.domain.__DocumentoGemp">
+		<result property="id_documento" column="id_documento" />
+		<result property="id_empresa" column="id_empresa" />
+		<result property="subtotal_soles" column="subtotal_soles" />
+		<result property="total_soles" column="total_soles" />
+		<result property="total_percepciones" column="total_percepciones" />
+		<result property="total_detracciones" column="total_detracciones" />
+		<result property="sub_total" column="sub_total" />
+		<result property="id_cliente" column="id_cliente" />
+		<result property="serie_comprobante" column="serie_comprobante" />
+		<result property="nro_comprobante" column="nro_comprobante" />
+		<result property="fecha_documento" column="fecha_documento" />
+		<result property="cod_moneda" column="cod_moneda" />
+		<result property="estado" column="estado" />
+		<result property="descripcion" column="descripcion" />
+		<result property="cod_tipo_documento" column="cod_tipo_documento" />
+		<result property="tipo_operacion" column="tipo_operacion" />
+		<result property="total_igv" column="total_igv" />
+		<result property="estado_pagado" column="estado_pagado" />
+		<result property="tipo_cambio" column="tipo_cambio" />
+		<result property="fecha_registro" column="fecha_registro" />
+		<result property="id_ingreso" column="id_ingreso" />
+		<result property="id_egreso" column="id_egreso" />
+		<result property="monto_detraccion" column="monto_detraccion" />
+		<result property="monto_percepcion" column="monto_percepcion" />
+		<result property="monto_igv" column="monto_igv" />
+		<result property="fecha_pago_detraccion" column="fecha_pago_detraccion" />
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<association property="ingreso" javaType="com.ptech.gemp.domain._Ingreso"
+			column="id_ingreso" resultMap="rmIngreso" />
+		<association property="egreso" javaType="com.ptech.gemp.domain._Egreso"
+			column="id_egreso" resultMap="rmEgreso" />
+	</resultMap>
+
+	<resultMap id="rmIngreso" type="com.ptech.gemp.domain._Ingreso">
+		<result property="id_ingreso" column="id_ingreso" />
+		<result property="id_empresa" column="id_empresa" />
+		<result property="tipo_cobro" column="tipo_cobro" />
+		<result property="cobro" column="cobro" />
+		<result property="cuenta_numero" column="cuenta_numero" />
+		<result property="fecha_estimada_cobro" column="fecha_estimada_cobro" />
+		<result property="fecha_real_cobro" column="fecha_real_cobro" />
+		<result property="descripcion" column="descripcion" />
+		<result property="cuenta_ingreso" column="cuenta_ingreso" />
+	</resultMap>
+	
+	<resultMap id="rmEgreso" type="com.ptech.gemp.domain._Egreso">
+		<result property="id_egreso" column="id_egreso" />
+		<result property="id_empresa" column="id_empresa" />
+		<result property="tipo_cobro" column="tipo_cobro" />
+		<result property="cobro" column="cobro" />
+		<result property="cuenta_numero" column="cuenta_numero" />
+		<result property="fecha_estimada_cobro" column="fecha_estimada_cobro" />
+		<result property="fecha_real_cobro" column="fecha_real_cobro" />
+		<result property="descripcion" column="descripcion" />
+		<result property="cuenta_egreso" column="cuenta_egreso" />
+	</resultMap>
+	
+	<resultMap id="rmCliente" type="com.ptech.gemp.domain._Clientes">
+		<result property="id_cliente" column="id_cliente" />
+		<result property="id_empresa" column="id_empresa" />
+		<result property="tipo_doc" column="tipo_doc" />
+		<result property="nro_doc" column="nro_doc" />
+		<result property="razon_social" column="razon_social" />
+		<result property="razon_comercial" column="razon_comercial" />
+		<result property="email" column="email" />
+		<result property="direccion_fiscal" column="direccion_fiscal" />
+		<result property="fijo" column="fijo" />
+		<result property="movil" column="movil" />
+		<result property="cuenta_detraccion" column="cuenta_detraccion" />
+		<result property="idubigeo" column="idubigeo" />
+	</resultMap>
+	
+	<resultMap id="rmCompany" type="com.ptech.gemp.domain._Company">
+		<result property="id_empresa" column="id_empresa" />
+		<result property="nro_documento_empresa" column="nro_documento_empresa" />
+		<result property="tipo_doc_empresa" column="tipo_doc_empresa" />
+		<result property="nombre_comercial_empresa" column="nombre_comercial_empresa" />
+		<result property="codigo_ubigeo_empresa" column="codigo_ubigeo_empresa" />
+		<result property="direccion_empresa" column="direccion_empresa" />
+		<result property="razon_social_empresa" column="razon_social_empresa" />
+		<result property="usuario_sol_empresa" column="usuario_sol_empresa" />
+		<result property="pass_sol_empresa" column="pass_sol_empresa" />
+		<result property="pass_firma_empresa" column="pass_firma_empresa" />
+		<result property="idubigeo" column="idubigeo" />
+	</resultMap>
+
+	<select id="listarDocumento" resultMap="rmDocumentofac">
+		SELECT doc.id_documento, doc.id_empresa, doc.total_gravadas,doc.estado,doc.estado_pagado,
+		doc.sub_total, doc.fecha_documento, doc.cod_moneda, 
+		doc.observacion, doc.total_igv,doc.total,doc.serie_comprobante,doc.nro_comprobante,doc.cod_tipo_documento,doc.id_cliente,
+		c.id_cliente,c.tipo_doc,c.nro_doc,c.razon_social,c.razon_comercial,c.email
+		FROM documento doc
+		INNER JOIN cliente c on doc.id_cliente = c.id_cliente
+		WHERE doc.id_empresa=#{docu.id_empresa}
+
+	</select>
+	
+	<select id="retornaDocumentoPorId" resultMap="rmDocumentofac">
+		SELECT doc.id_documento, doc.id_empresa, doc.total_gravadas, doc.total_inafecta, doc.total_exoneradas, doc.total_gratuitas, doc.total_percepciones,doc.porcentaje_descuento,
+		 doc.total_retenciones, doc.total_detracciones, doc.total_bonificaciones, doc.total_descuento, doc.sub_total, doc.id_cliente, doc.serie_comprobante, 
+		 doc.nro_comprobante, doc.fecha_documento, doc.fecha_vto, doc.cod_moneda, doc.estado, doc.observacion, doc.cod_tipo_documento, doc.tipo_operacion, doc.total_igv,
+		 doc.total_isc, doc.total_otr_imp, doc.total, doc.estado_pagado, doc.tipo_cambio,
+		 c.id_cliente, c.id_empresa, c.tipo_doc, c.nro_doc, c.razon_social, c.razon_comercial, c.email, c.direccion_fiscal,c.idubigeo, c.fijo, c.movil, c.cuenta_detraccion
+		from documento doc 
+		inner join cliente c on c.id_cliente = doc.id_cliente
+		where doc.id_documento =#{docu.id_documento}
+	</select>
+	
+	
+	
+	<select id="retornaDocumentoCPEXML" resultMap="rmDocumentofac">
+		SELECT doc.id_documento,c.id_empresa,c.nro_documento_empresa,doc.cod_tipo_documento,doc.serie_comprobante,doc.nro_comprobante
+		FROM documento doc
+		INNER JOIN company c ON c.id_empresa=doc.id_empresa
+		WHERE doc.id_documento=#{docu.id_documento}
+	</select>
+
+	<select id="listarDocumentoIngreso" resultMap="rmDocumento">
+		SELECT doc.id_doc AS id_doc, doc.serie_doc AS serie_doc, doc.nro_doc AS nro_doc, 
+		doc.cod_prov_cli AS ruc, doc.razon_social AS razon_social, doc.fecha_doc AS fecha_doc, 
+		pro.codigo_producto AS cod_producto, pro.desc_producto AS desc_producto
+		FROM ingreso ing 
+		INNER JOIN documento doc ON ing.id_ingreso=doc.id_ingreso 
+		INNER JOIN producto pro ON pro.id_producto=ddoc.id_producto 
+		WHERE doc.id_empresa=#{docu.id_empresa} 
+		AND doc.pdo_ano =#{docu.pdo_ano} 
+		AND doc.pdo_mes =#{docu.pdo_mes} 
+		AND ing.estado_guia=3 AND ing.estado_documento=3
+	</select>
+	
+		<select id="listarDocumentosReferencia" resultMap="rmDocumento">
+		SELECT g.id_almacen,d.id_doc,d.serie_doc,d.nro_doc,d.total_doc_mn,d.total_doc_me,d.cod_prov_cli,d.razon_social,d.fecha_operacion,d.fecha_emision,
+		d.total_igv,d.total_isc,d.estado,d.fecha_vcto,
+		d.tipo_moneda,d.id_ingreso,d.base_impo_mn,d.tipo_cambio,d.tipo_doc,p.codigo_producto,p.desc_producto 
+		FROM ingreso i 
+		INNER JOIN documento d ON d.id_ingreso=i.id_ingreso
+		INNER JOIN guia g ON g.id_ingreso=i.id_ingreso 
+		INNER JOIN producto p ON p.id_producto=dd.id_producto 
+		WHERE d.id_empresa=#{docu.id_empresa}
+		AND d.estado=1
+	</select>
+	
+	
+	<select id="retornaDocumentoPorIdCentroCostoIngreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles, i.fecha_estimada_cobro
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+    	where doc.id_centro_costo = #{id_centro_costo} and date_part('year',i.fecha_estimada_cobro) = 2019
+	</select>
+	
+	<select id="retornaDocumentoPorIdCentroCostoEgreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles, e.fecha_estimada_cobro
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+        where doc.id_centro_costo = #{id_centro_costo} and date_part('year',e.fecha_estimada_cobro) = 2019 
+    	and ccc.id_centro_costo = #{id_centro_costo} and ccc.tipo_comportamiento_reporte2 = '1'
+	</select>
+	
+	
+	
+</mapper>

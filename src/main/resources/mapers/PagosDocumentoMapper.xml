@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ptech.gemp.mappers.PagosDocumentoMapper">
+    <resultMap id="rmPagosDocumento" type="com.ptech.gemp.domain.__Pagos_documento">
+        <result property="id_pagos_documento"   column="id_pagos_documento" />
+        <result property="id_documento"   column="id_documento" />
+        <result property="monto_pagado"   column="monto_pagado" />
+        <result property="moneda"   column="moneda" />
+        <result property="fecha_pago"   column="fecha_pago" />
+        <result property="monto_pagado_total"   column="monto_pagado_total" />
+        
+    </resultMap>
+   
+   <select id="listarPagosPorDocumento" resultMap="rmPagosDocumento">
+		select pd.id_pagos_documento, pd.id_documento, pd.monto_pagado, pd.moneda, pd.fecha_pago
+		from pagos_documento pd
+		inner join documento d on pd.id_documento = d.id_documento
+		where pd.id_documento=#{pagosdocumento.id_documento}
+		and pd.fecha_pago between #{pagosdocumento.fechaFiltroPrimeraSem} and #{pagosdocumento.fechaFiltroUltimaSem}
+	</select>
+	
+	<select id="retornaSumaPorDocumento" resultType="double">
+		select COALESCE(SUM(pd.monto_pagado), 0.00)
+		from pagos_documento pd
+		inner join documento d on pd.id_documento = d.id_documento
+		where pd.id_documento=#{pagosdocumento.id_documento}
+		and pd.fecha_pago between #{pagosdocumento.fechaFiltroPrimeraSem} and #{pagosdocumento.fechaFiltroUltimaSem}
+	</select>
+	
+	
+</mapper>

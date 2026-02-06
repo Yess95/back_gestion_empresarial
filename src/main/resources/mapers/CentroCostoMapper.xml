@@ -1,0 +1,894 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="com.ptech.gemp.mappers.CentroCostoMapper">
+
+	<resultMap id="rmCentroCostos"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<result property="id_centro_costo_2" column="id_centro_costo_2" />
+		<result property="id_centro_costo_3" column="id_centro_costo_3" />
+		<result property="id_centro_costo_4" column="id_centro_costo_4" />
+		<result property="id_tipo_centro_costo"
+			column="id_tipo_centro_costo" />
+		<result property="descripcion" column="descripcion" />
+		<result property="nombre" column="nombre" />
+		<result property="niveles" column="niveles" />
+		<result property="id_empresa" column="id_empresa" />
+		<association property="tipoCentroCosto"
+			javaType="com.ptech.gemp.domain._Tipo_Centro_Costo"
+			column="id_tipo_centro_costo" resultMap="rmTipoCentroCosta" />  <!-- property atributo de la clase centro costo -->
+		<association property="cuenta"
+			javaType="com.ptech.gemp.domain._Cuenta"
+			column="id_tipo_centro_costo" resultMap="rmCuenta" />
+	</resultMap>
+
+	<resultMap id="rmCentroCostosYcuentasNiv1"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<result property="id_tipo_centro_costo"
+			column="id_tipo_centro_costo" />
+		<result property="descripcion" column="descripcion" />
+		<result property="nombre" column="nombre" />
+		<result property="niveles" column="niveles" />
+		<result property="id_empresa" column="id_empresa" />
+		<collection property="lscentro_costo2"
+			ofType="com.ptech.gemp.domain._Centro_Costo"
+			column="id_centro_costo" resultMap="rmCentroCostosYcuentasNiv2"
+			javaType="ArrayList" />
+		<collection property="lsCuentas"
+			ofType="com.ptech.gemp.domain._Cuenta" column="id_cuenta"
+			resultMap="rmCuenta" javaType="ArrayList" />
+	</resultMap>
+
+	<resultMap id="rmCentroCostosYcuentasNiv2"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="id_centro_costo" column="id_centro_costo_2" />
+		<result property="descripcion" column="descripcion_cc2" />
+		<result property="nombre" column="nombre_cc2" />
+		<collection property="lscentro_costo3"
+			ofType="com.ptech.gemp.domain._Centro_Costo"
+			column="id_centro_costo" resultMap="rmCentroCostosYcuentasNiv3"
+			javaType="ArrayList" />
+		<collection property="lsCuentas"
+			ofType="com.ptech.gemp.domain._Cuenta" column="id_cuenta"
+			resultMap="rmCuenta" javaType="ArrayList" />
+	</resultMap>
+
+	<resultMap id="rmCentroCostosYcuentasNiv3"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="id_centro_costo" column="id_centro_costo_3" />
+		<result property="descripcion" column="descripcion_cc3" />
+		<result property="nombre" column="nombre_cc3" />
+		<collection property="lscentro_costo4"
+			ofType="com.ptech.gemp.domain._Centro_Costo"
+			column="id_centro_costo" resultMap="rmCentroCostosYcuentasNiv4"
+			javaType="ArrayList" />
+		<collection property="lsCuentas"
+			ofType="com.ptech.gemp.domain._Cuenta" column="id_cuenta"
+			resultMap="rmCuenta" javaType="ArrayList" />
+	</resultMap>
+	<resultMap id="rmCentroCostosYcuentasNiv4"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="id_centro_costo" column="id_centro_costo_4" />
+		<result property="descripcion" column="descripcion_cc4" />
+		<result property="nombre" column="nombre_cc4" />
+		<collection property="lsCuentas"
+			ofType="com.ptech.gemp.domain._Cuenta" column="id_cuenta"
+			resultMap="rmCuenta" javaType="ArrayList" />
+	</resultMap>
+	<resultMap id="rmCuenta"
+		type="com.ptech.gemp.domain._Cuenta">
+		<result property="id_cuenta" column="id_cuenta" />
+		<result property="cod_tipo_cuenta" column="cod_tipo_cuenta" />
+		<result property="descripcion_cuenta"
+			column="descripcion_cuenta" />
+		<result property="numero_cuenta" column="numero_cuenta" />
+		<result property="id_empresa" column="id_empresa" />
+		<association property="tipo_cc"
+			javaType="com.ptech.gemp.domain._Tipo_Centro_Costo"
+			column="id_tipo_centro_costo" resultMap="rmTipoCentroCosta" />
+	</resultMap>
+
+	<resultMap id="rmTipoCentroCosta"
+		type="com.ptech.gemp.domain._Tipo_Centro_Costo">
+		<result property="id_tipo_centro_costo"
+			column="id_tipo_centro_costo" />
+		<result property="descripcion" column="descripcion_tcc" />
+		<result property="codigo" column="codigo" />
+		<result property="cuenta_consumo" column="cuenta_consumo" />
+	</resultMap>
+
+	<resultMap id="rmCentroCostosPadre"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<result property="id_centro_costo_nvlsuperior"
+			column="id_centro_costo_nvlsuperior" />
+		<result property="id_tipo_centro_costo"
+			column="id_tipo_centro_costo" />
+		<result property="descripcion" column="descripcion" />
+		<result property="nombre" column="nombre" />
+		<result property="niveles" column="niveles" />
+		<result property="id_empresa" column="id_empresa" />
+	</resultMap>
+
+	<resultMap id="rmCentroCosto"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<result property="id_tipo_centro_costo"
+			column="id_tipo_centro_costo" />
+		<result property="descripcion" column="descripcion" />
+		<result property="nombre" column="nombre" />
+		<result property="niveles" column="niveles" />
+		<result property="id_empresa" column="id_empresa" />
+		<association property="tipoCentroCosto"
+			javaType="com.ptech.gemp.domain._Tipo_Centro_Costo"
+			column="id_tipo_centro_costo" resultMap="rmTipoCentroCosta" />  <!-- property atributo de la clase centro costo -->
+
+	</resultMap>
+	
+	<resultMap id="rmCentroCostoTipo"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="nombre" column="nombre" />
+		<result property="descripcion" column="des_cc" />
+		<result property="niveles" column="niveles" />
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<association property="tipoCentroCosto"
+			javaType="com.ptech.gemp.domain._Tipo_Centro_Costo"
+			column="id_tipo_centro_costo" resultMap="rmTipoCenCosto" />
+		<collection property="lscentro_costo2" ofType="com.ptech.gemp.domain._Centro_Costo"
+			column="id_centro_costo" resultMap="rmCentroCostos2" javaType="ArrayList" />
+	</resultMap>
+	
+	<resultMap id="rmCentroCostos2"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="descripcion" column="descripcion2" />
+		<result property="nombre" column="nombre2" />
+		<result property="id_centro_costo_2" column="id_centro_costo_2" />	
+
+		<!-- <association property="cuenta" javaType="com.ptech.gemp.domain._Cuenta" 
+			column="id_tipo_centro_costo" resultMap="rmCuenta" /> -->
+		<collection property="lscentro_costo3" ofType="com.ptech.gemp.domain._Centro_Costo"
+			column="id_centro_costo_2" resultMap="rmCentroCostos3" javaType="ArrayList" />
+	</resultMap>
+	
+	<resultMap id="rmCentroCostos3"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="descripcion" column="descripcion3" />
+		<result property="nombre" column="nombre3" />
+		<result property="id_centro_costo_3" column="id_centro_costo_3" />	
+
+		<!-- <association property="cuenta" javaType="com.ptech.gemp.domain._Cuenta" 
+			column="id_tipo_centro_costo" resultMap="rmCuenta" /> -->
+		<collection property="lscentro_costo4" ofType="com.ptech.gemp.domain._Centro_Costo"
+			column="id_centro_costo_3" resultMap="rmCentroCostos4" javaType="ArrayList" />
+	</resultMap>
+	
+	<resultMap id="rmCentroCostos4"
+		type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="descripcion" column="descripcion4" />
+		<result property="nombre" column="nombre4" />
+		<result property="id_centro_costo_4" column="id_centro_costo_4" />	
+
+		<!-- <association property="cuenta" javaType="com.ptech.gemp.domain._Cuenta" 
+			column="id_tipo_centro_costo" resultMap="rmCuenta" /> -->
+	</resultMap>
+
+	<resultMap id="rmTipoCenCosto"
+		type="com.ptech.gemp.domain._Tipo_Centro_Costo">
+		<result property="id_tipo_centro_costo"
+			column="id_tipo_centro_costo" />
+		<result property="descripcion" column="des_tcc" />
+		<result property="cuenta_consumo" column="cuenta_consumo" />
+	</resultMap>
+
+
+	<select id="listaCentroCostoxIdEmpresDA"
+		resultMap="rmCentroCostos">
+		select cc.id_centro_costo, cc.id_tipo_centro_costo,
+		cc.descripcion,
+		cc.nombre, cc.niveles, cc.id_empresa,
+		tcc.descripcion
+		as descripcion_tcc
+		from centro_costo cc
+		inner join tipo_centro_costo
+		tcc on cc.id_tipo_centro_costo =
+		tcc.id_tipo_centro_costo
+		where
+		cc.id_empresa = #{costo.id_empresa} and tcc.codigo =
+		#{costo.codigo_tipo_cc}
+		order by cc.nombre asc
+	</select>
+
+	<!-- LISTA CENTRO COSTO POR EMPRESA -->
+
+	<select id="listCCporEmpresa" resultMap="rmCentroCostos">
+		select
+		c.id_empresa,c.tipo_empresa,te.cod_tipo_empresa,te.id_tipo_empresa,tc.id_tipo_empresa,tc.id_tipo_centro_costo_empresa,tcc.id_tipo_centro_costo
+		from company c
+		inner join tipo_empresa te on
+		c.tipo_empresa=te.cod_tipo_empresa
+		inner join tipo_centro_costo_empresa
+		tc on te.id_tipo_empresa=tc.id_tipo_empresa
+		inner join
+		tipo_centro_costo tcc on
+		tc.id_tipo_centro_costo_empresa=tcc.id_tipo_centro_costo where
+		c.id_empresa=#{costo.id_empresa}
+	</select>
+
+
+
+	<select id="listaCentroCostoxIdEmpres"
+		resultMap="rmCentroCostos">
+		select cc.id_centro_costo, cc.id_tipo_centro_costo,
+		cc.descripcion,
+		cc.nombre, cc.niveles, cc.id_empresa, tcc.descripcion
+		as
+		descripcion_tcc
+		from centro_costo cc
+		inner join tipo_centro_costo tcc
+		on cc.id_tipo_centro_costo =
+		tcc.id_tipo_centro_costo
+		where
+		cc.id_empresa = #{costo.id_empresa}
+	</select>
+
+	<select id="listarCentroCostos" resultMap="rmCentroCostos">
+		select
+		cc.id_centro_costo, cc.id_tipo_centro_costo, cc.descripcion,
+		cc.nombre, cc.niveles, cc.id_empresa,
+		tcc.descripcion as
+		descripcion_tcc, tcc.cuenta_consumo
+		from centro_costo cc
+		inner join tipo_centro_costo tcc
+		on cc.id_tipo_centro_costo =
+		tcc.id_tipo_centro_costo
+		where
+		cc.id_empresa = #{costo.id_empresa}
+		order by cc.nombre asc
+	</select>
+
+	<select id="listarCentroCostosIngreso"
+		resultMap="rmCentroCostos">
+		select
+		cc.id_centro_costo, cc.id_tipo_centro_costo, cc.descripcion,
+		cc.nombre, cc.niveles, cc.id_empresa,
+		tcc.descripcion as descripcion_tcc
+		from centro_costo cc
+		inner join tipo_centro_costo tcc on cc.id_tipo_centro_costo =
+		tcc.id_tipo_centro_costo
+		where cc.id_empresa = #{costo.id_empresa} and tcc.codigo in
+		('1','2','3','5') 
+		
+		order by cc.nombre asc
+	</select>
+
+	<select id="listarCentroCostosEgresoProductora"
+		resultMap="rmCentroCostos">
+		select
+		cc.id_centro_costo, cc.id_tipo_centro_costo, cc.descripcion,
+		cc.nombre, cc.niveles, cc.id_empresa,
+		tcc.descripcion as descripcion_tcc
+		from centro_costo cc
+		inner join tipo_centro_costo tcc on cc.id_tipo_centro_costo =
+		tcc.id_tipo_centro_costo
+		where cc.id_empresa = #{costo.id_empresa} and tcc.codigo in
+		('2','3','4','6','7')
+		order by cc.nombre asc
+	</select>
+
+	<select id="listarCentroCostosEgresoServicios"
+		resultMap="rmCentroCostos">
+		select
+		cc.id_centro_costo, cc.id_tipo_centro_costo, cc.descripcion,
+		cc.nombre, cc.niveles, cc.id_empresa,
+		tcc.descripcion as descripcion_tcc
+		from centro_costo cc
+		inner join tipo_centro_costo tcc on cc.id_tipo_centro_costo =
+		tcc.id_tipo_centro_costo
+		where cc.id_empresa = #{costo.id_empresa} and tcc.codigo in
+		('2','3','4','5','7')
+		order by cc.nombre asc
+	</select>
+
+	<select id="listarCuentasFlujodeInversion"
+		resultMap="rmCentroCostos">
+		select
+		cc.id_centro_costo,cc.id_tipo_centro_costo,cc.nombre,cc.id_empresa,c.cod_tipo_cuenta
+		from centro_costo cc
+		inner join centro_costo_cuentas ccc on
+		cc.id_centro_costo =
+		ccc.id_centro_costo
+		inner join cuenta c on
+		c.id_cuenta = ccc.id_cuenta
+		where cc.id_empresa=#{ccostos.id_empresa}
+		and cc.id_tipo_centro_costo =
+		#{ccostos.filtro_tipo_centro_de_costo2}
+		and
+		ccc.tipo_comportamiento_reporte2 =
+		#{ccostos.centro_costos_cuentas.tipo_comportamiento_reporte2}
+		order by
+		c.cod_tipo_cuenta desc
+	</select>
+
+	<select id="listarCuentasIngresosFinancieros"
+		resultMap="rmCentroCostos">
+		select
+		cc.id_centro_costo,cc.id_tipo_centro_costo,cc.nombre,cc.id_empresa,c.cod_tipo_cuenta
+		from centro_costo cc
+		inner join centro_costo_cuentas ccc on
+		cc.id_centro_costo =
+		ccc.id_centro_costo
+		inner join cuenta c on
+		c.id_cuenta = ccc.id_cuenta
+		where cc.id_empresa=#{ccostos.id_empresa}
+		and cc.id_tipo_centro_costo =
+		#{ccostos.filtro_tipo_centro_de_costo3}
+		and c.cod_tipo_cuenta =
+		#{ccostos.cuenta.cod_tipo_cuenta}
+		and
+		ccc.tipo_comportamiento_reporte2 =
+		#{ccostos.centro_costos_cuentas.tipo_comportamiento_reporte2}
+	</select>
+
+	<select id="listarCuentasEgresosFinancieros"
+		resultMap="rmCentroCostos">
+		select
+		cc.id_centro_costo,cc.id_tipo_centro_costo,cc.nombre,cc.id_empresa,c.cod_tipo_cuenta
+		from centro_costo cc
+		inner join centro_costo_cuentas ccc on
+		cc.id_centro_costo =
+		ccc.id_centro_costo
+		inner join cuenta c on
+		c.id_cuenta = ccc.id_cuenta
+		where cc.id_empresa=#{ccostos.id_empresa}
+		and cc.id_tipo_centro_costo =
+		#{ccostos.filtro_tipo_centro_de_costo3}
+		and c.cod_tipo_cuenta =
+		#{ccostos.cuenta.cod_tipo_cuenta}
+		and
+		ccc.tipo_comportamiento_reporte2 =
+		#{ccostos.centro_costos_cuentas.tipo_comportamiento_reporte2}
+	</select>
+
+	<select id="listarCentroCostosNivel4" resultMap="rmCentroCostos">
+		select
+		cc4.id_centro_costo_4,cc4.id_centro_costo_3,cc4.nombre,cc4.descripcion,cc2.id_centro_costo
+		as id_cc_Padre from centro_costo_4 cc4
+		inner join centro_costo_3 cc3
+		on
+		cc4.id_centro_costo_3=cc3.id_centro_costo_3
+		inner join
+		centro_costo_2
+		cc2 on cc3.id_centro_costo_2=cc2.id_centro_costo_2
+		where
+		cc3.id_centro_costo_3 = #{cc3.id_centro_costo_3}
+	</select>
+
+	<select id="listarCentroCostosNivel3" resultMap="rmCentroCostos">
+		select
+		cc3.id_centro_costo_3,cc3.id_centro_costo_2,cc3.nombre,cc3.descripcion,cc2.id_centro_costo
+		as id_cc_Padre from centro_costo_3 cc3
+		inner join centro_costo_2 cc2
+		on
+		cc3.id_centro_costo_2=cc2.id_centro_costo_2
+		where
+		cc2.id_centro_costo_2
+		= #{cc2.id_centro_costo_2}
+	</select>
+
+	<select id="listarCentroCostos2" resultMap="rmCentroCostos">
+		select
+		cc2.id_centro_costo_2 as id_centro_costo, cc2.nombre
+		,cc2.descripcion
+		from centro_costo_2 cc2
+		inner join centro_costo c on c.id_centro_costo
+		= cc2.id_centro_costo
+		where c.id_centro_costo
+		=#{ccostos.id_centro_costo}
+	</select>
+
+	<select id="listarCentroCostos3" resultMap="rmCentroCostos">
+		select
+		cc3.id_centro_costo_3 as id_centro_costo, cc3.nombre ,cc3.descripcion
+		from centro_costo_3 cc3
+		inner join centro_costo_2 cc2 on
+		cc2.id_centro_costo_2 =
+		cc3.id_centro_costo_2
+		inner join centro_costo c
+		on c.id_centro_costo = cc2.id_centro_costo
+		where c.id_centro_costo
+		=#{ccostos.id_centro_costo}
+	</select>
+
+	<select id="listarCentroCostos4" resultMap="rmCentroCostos">
+		select
+		cc4.id_centro_costo_4 as id_centro_costo, cc4.nombre,cc4.descripcion
+		from centro_costo_4 cc4
+		inner join centro_costo_3 cc3 on
+		cc3.id_centro_costo_3 =
+		cc4.id_centro_costo_3
+		inner join centro_costo_2
+		cc2 on cc2.id_centro_costo_2 =
+		cc3.id_centro_costo_2
+		inner join
+		centro_costo c on c.id_centro_costo = cc2.id_centro_costo
+		where
+		c.id_centro_costo =#{ccostos.id_centro_costo}
+	</select>
+
+
+
+	<select id="retornaCCporIdCentroCostoNivel1"
+		resultMap="rmCentroCostos">
+		select cc.id_centro_costo, cc.id_tipo_centro_costo, cc.nombre,
+		cc.niveles
+		from centro_costo cc
+		where cc.id_centro_costo =
+		#{ccostos.id_centro_costo}
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJINVER'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo2}
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJFINAN'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo3}
+		</if>
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles =
+		#{ccostos.niveles}
+	</select>
+	<select id="retornaCCporIdCentroCostoNivel2"
+		resultMap="rmCentroCostos">
+		select cc2.id_centro_costo_2 as id_centro_costo,
+		cc.id_tipo_centro_costo, cc.nombre,
+		cc.niveles
+		from centro_costo_2 cc2
+		inner join centro_costo cc on
+		cc.id_centro_costo = cc2.id_centro_costo
+		where cc2.id_centro_costo_2 =
+		#{ccostos.id_centro_costo}
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJINVER'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo2}
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJFINAN'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo3}
+		</if>
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles =
+		#{ccostos.niveles}
+	</select>
+	<select id="retornaCCporIdCentroCostoNivel3"
+		resultMap="rmCentroCostos">
+		select cc3.id_centro_costo_3 as id_centro_costo,
+		cc.id_tipo_centro_costo, cc.nombre,
+		cc.niveles
+		from centro_costo_3 cc3
+		inner join centro_costo_2 cc2 on
+		cc2.id_centro_costo_2 =
+		cc3.id_centro_costo_2
+		inner join centro_costo
+		cc on cc.id_centro_costo = cc2.id_centro_costo
+		where
+		cc3.id_centro_costo_3 = #{ccostos.id_centro_costo}
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJINVER'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo2}
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJFINAN'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo3}
+		</if>
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles =
+		#{ccostos.niveles}
+	</select>
+	<select id="retornaCCporIdCentroCostoNivel4"
+		resultMap="rmCentroCostos">
+		select cc4.id_centro_costo_4 as id_centro_costo,
+		cc.id_tipo_centro_costo, cc.nombre,
+		cc.niveles
+		from centro_costo_4 cc4
+		inner join centro_costo_3 cc3 on
+		cc3.id_centro_costo_3 = cc4.id_centro_costo_3
+		inner join
+		centro_costo_2 cc2 on cc2.id_centro_costo_2 =
+		cc3.id_centro_costo_2
+		inner join centro_costo cc on cc.id_centro_costo =
+		cc2.id_centro_costo
+		where cc4.id_centro_costo_4 =
+		#{ccostos.id_centro_costo}
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJINVER'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo2}
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJFINAN'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo3}
+		</if>
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles =
+		#{ccostos.niveles}
+	</select>
+
+
+	<select id="retornaCCporCodigoFlujoYnivel1"
+		resultMap="rmCentroCostosYcuentasNiv1">
+
+		select cc.id_centro_costo, cc.id_tipo_centro_costo, cc.nombre,
+		cc.niveles,c.id_cuenta,c.cod_tipo_cuenta,c.descripcion_cuenta,c.numero_cuenta
+		from centro_costo cc
+		inner join centro_costo_cuentas ccc on
+		cc.id_centro_costo =
+		ccc.id_centro_costo
+		inner join cuenta c on
+		ccc.id_cuenta = c.id_cuenta
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJINVER'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo2}
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJFINAN'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo3}
+			<if test="ccostos.cod_tipo_cuenta == 'INGRESOS'">
+				and ccc.tipo_comportamiento_reporte2 = '1'
+				and
+				c.cod_tipo_cuenta ='INGRESO'
+
+			</if>
+			<if test="ccostos.cod_tipo_cuenta == 'EGRESOS'">
+				and ccc.tipo_comportamiento_reporte2 = '2'
+				and
+				c.cod_tipo_cuenta ='EGRESO'
+
+			</if>
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJEGRESOPER'">
+			and cc.id_tipo_centro_costo = #{ccostos.id_tipo_centro_costo}
+			and
+			ccc.tipo_comportamiento_reporte2 = '1'
+			and c.cod_tipo_cuenta
+			='EGRESO'
+
+		</if>
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles = 1
+
+	</select>
+	<select id="retornaCCporCodigoFlujoYnivel2"
+		resultMap="rmCentroCostosYcuentasNiv1">
+
+		select cc.id_centro_costo, cc.id_tipo_centro_costo, cc.nombre,
+		cc.niveles,cc2.id_centro_costo_2 as id_centro_costo_2,cc2.nombre as
+		nombre_cc2,cc2.descripcion as descripcion_cc2,
+		c.id_cuenta,c.cod_tipo_cuenta,c.descripcion_cuenta,c.numero_cuenta
+		from centro_costo cc
+		inner join centro_costo_2 cc2 on
+		cc.id_centro_costo = cc2.id_centro_costo
+		inner join
+		centro_costo_cuentas ccc on cc2.id_centro_costo_2 =
+		ccc.id_centro_costo
+		inner join cuenta c on ccc.id_cuenta = c.id_cuenta
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJINVER'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo2}
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJFINAN'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo3}
+			<if test="ccostos.cod_tipo_cuenta == 'INGRESOS'">
+				and ccc.tipo_comportamiento_reporte2 = '1'
+				and
+				c.cod_tipo_cuenta ='INGRESO'
+
+			</if>
+			<if test="ccostos.cod_tipo_cuenta == 'EGRESOS'">
+				and ccc.tipo_comportamiento_reporte2 = '2'
+				and
+				c.cod_tipo_cuenta ='EGRESO'
+
+			</if>
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJEGRESOPER'">
+			and cc.id_tipo_centro_costo = #{ccostos.id_tipo_centro_costo}
+			and
+			ccc.tipo_comportamiento_reporte2 = '1'
+			and c.cod_tipo_cuenta
+			='EGRESO'
+
+		</if>
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles = 2
+
+	</select>
+	<select id="retornaCCporCodigoFlujoYnivel3"
+		resultMap="rmCentroCostosYcuentasNiv1">
+		select cc.id_centro_costo, cc.id_tipo_centro_costo, cc.nombre,
+		cc2.id_centro_costo_2 as id_centro_costo_2,cc2.nombre as
+		nombre_cc2,cc2.descripcion as descripcion_cc2,
+		cc3.id_centro_costo_3
+		as id_centro_costo_3,cc3.nombre as nombre_cc3,cc3.descripcion as
+		descricpcion_cc3,
+		cc.niveles,c.id_cuenta,c.cod_tipo_cuenta,c.descripcion_cuenta,c.numero_cuenta
+		from centro_costo cc
+		inner join centro_costo_2 cc2 on
+		cc.id_centro_costo = cc2.id_centro_costo
+		inner join centro_costo_3 cc3
+		on cc2.id_centro_costo_2 =
+		cc3.id_centro_costo_2
+		inner join
+		centro_costo_cuentas ccc on cc3.id_centro_costo_3 =
+		ccc.id_centro_costo
+		inner join cuenta c on ccc.id_cuenta = c.id_cuenta
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJINVER'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo2}
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJFINAN'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo3}
+			<if test="ccostos.cod_tipo_cuenta == 'INGRESOS'">
+				and ccc.tipo_comportamiento_reporte2 = '1'
+				and
+				c.cod_tipo_cuenta ='INGRESO'
+
+			</if>
+			<if test="ccostos.cod_tipo_cuenta == 'EGRESOS'">
+				and ccc.tipo_comportamiento_reporte2 = '2'
+				and
+				c.cod_tipo_cuenta ='EGRESO'
+
+			</if>
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJEGRESOPER'">
+			and cc.id_tipo_centro_costo = #{ccostos.id_tipo_centro_costo}
+			and
+			ccc.tipo_comportamiento_reporte2 = '1'
+			and c.cod_tipo_cuenta
+			='EGRESO'
+
+		</if>
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles = 3
+	</select>
+
+	<select id="retornaCCporCodigoFlujoYnivel4"
+		resultMap="rmCentroCostosYcuentasNiv1">
+
+		select cc.id_centro_costo, cc.id_tipo_centro_costo, cc.nombre,
+		cc2.id_centro_costo_2 as id_centro_costo_2,cc2.nombre as
+		nombre_cc2,cc2.descripcion as descripcion_cc2,
+		cc3.id_centro_costo_3
+		as id_centro_costo_3,cc3.nombre as nombre_cc3,cc3.descripcion as
+		descricpcion_cc3,
+		cc4.id_centro_costo_4 as
+		id_centro_costo_4,cc4.nombre as nombre_cc4,cc4.descripcion as
+		descripcion_cc4,
+		cc.niveles,c.id_cuenta,c.cod_tipo_cuenta,c.descripcion_cuenta,c.numero_cuenta
+		from centro_costo cc
+		inner join centro_costo_2 cc2 on
+		cc.id_centro_costo = cc2.id_centro_costo
+		inner join centro_costo_3 cc3
+		on cc2.id_centro_costo_2 =
+		cc3.id_centro_costo_2
+		inner join
+		centro_costo_4 cc4 on cc3.id_centro_costo_3 =
+		cc4.id_centro_costo_3
+		inner join centro_costo_cuentas ccc on cc4.id_centro_costo_4 =
+		ccc.id_centro_costo
+		inner join cuenta c on ccc.id_cuenta = c.id_cuenta
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJINVER'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo2}
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJFINAN'">
+			and cc.id_tipo_centro_costo =
+			#{ccostos.filtro_tipo_centro_de_costo3}
+			<if test="ccostos.cod_tipo_cuenta == 'INGRESOS'">
+				and ccc.tipo_comportamiento_reporte2 = '1'
+				and
+				c.cod_tipo_cuenta ='INGRESO'
+
+			</if>
+			<if test="ccostos.cod_tipo_cuenta == 'EGRESOS'">
+				and ccc.tipo_comportamiento_reporte2 = '2'
+				and
+				c.cod_tipo_cuenta ='EGRESO'
+
+			</if>
+		</if>
+		<if
+			test="ccostos.codigo_flujo != null and ccostos.codigo_flujo == 'FLJEGRESOPER'">
+			and cc.id_tipo_centro_costo = #{ccostos.id_tipo_centro_costo}
+			and
+			ccc.tipo_comportamiento_reporte2 = '1'
+			and c.cod_tipo_cuenta
+			='EGRESO'
+
+		</if>
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles = 4
+
+	</select>
+
+	<select id="retornaCCporNivel1"
+		resultMap="rmCentroCostosYcuentasNiv1">
+
+		select cc.id_centro_costo, cc.id_tipo_centro_costo,
+		cc.nombre, cc.niveles
+		from centro_costo cc
+		where
+		cc.id_tipo_centro_costo =#{ccostos.id_tipo_centro_costo}
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles = 1
+
+	</select>
+	<select id="retornaCCporNivel2"
+		resultMap="rmCentroCostosYcuentasNiv1">
+
+		select cc.id_centro_costo, cc.id_tipo_centro_costo,
+		cc.nombre,
+		cc.niveles,cc2.id_centro_costo_2 as
+		id_centro_costo_2,cc2.nombre as
+		nombre_cc2,cc2.descripcion as
+		descripcion_cc2
+		from centro_costo cc
+		inner join centro_costo_2 cc2 on
+		cc.id_centro_costo = cc2.id_centro_costo
+		and cc.id_tipo_centro_costo=#{ccostos.id_tipo_centro_costo}
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles = 2
+
+	</select>
+	<select id="retornaCCporNivel3"
+		resultMap="rmCentroCostosYcuentasNiv1">
+		select cc.id_centro_costo, cc.id_tipo_centro_costo,
+		cc.nombre,cc.niveles,
+		cc2.id_centro_costo_2 as id_centro_costo_2,cc2.nombre as
+		nombre_cc2,cc2.descripcion as descripcion_cc2,
+		cc3.id_centro_costo_3
+		as id_centro_costo_3,cc3.nombre as nombre_cc3,cc3.descripcion as
+		descricpcion_cc3
+		from centro_costo cc
+		inner join centro_costo_2 cc2 on
+		cc.id_centro_costo = cc2.id_centro_costo
+		inner join centro_costo_3 cc3
+		on cc2.id_centro_costo_2 =
+		cc3.id_centro_costo_2
+		and
+		cc.id_tipo_centro_costo =#{ccostos.id_tipo_centro_costo}
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles = 3
+	</select>
+
+	<select id="retornaCCporNivel4"
+		resultMap="rmCentroCostosYcuentasNiv1">
+
+		select cc.id_centro_costo, cc.id_tipo_centro_costo,
+		cc.nombre,cc.niveles,
+		cc2.id_centro_costo_2 as
+		id_centro_costo_2,cc2.nombre as
+		nombre_cc2,cc2.descripcion as
+		descripcion_cc2,
+		cc3.id_centro_costo_3 as id_centro_costo_3,cc3.nombre
+		as nombre_cc3,cc3.descripcion as
+		descricpcion_cc3,
+		cc4.id_centro_costo_4 as id_centro_costo_4,cc4.nombre as
+		nombre_cc4,cc4.descripcion as
+		descripcion_cc4
+		from centro_costo cc
+		inner join centro_costo_2 cc2 on cc.id_centro_costo =
+		cc2.id_centro_costo
+		inner join centro_costo_3 cc3 on
+		cc2.id_centro_costo_2 =
+		cc3.id_centro_costo_2
+		inner join centro_costo_4
+		cc4 on cc3.id_centro_costo_3 =
+		cc4.id_centro_costo_3
+		and
+		cc.id_tipo_centro_costo =#{ccostos.id_tipo_centro_costo}
+		and cc.id_empresa =#{ccostos.id_empresa}
+		and cc.niveles = 4
+
+	</select>
+
+
+	<!-- ESTADO RESULTADO -->
+	<select id="listarCentroCostosPorIdPadreNivel2"
+		resultMap="rmCentroCostosPadre">
+		select
+		cc2.id_centro_costo_2 as
+		id_centro_costo,cc2.id_centro_costo as
+		id_centro_costo_nvlsuperior,
+		cc2.nombre as nombre,cc.id_empresa,
+		cc.niveles,cc.id_tipo_centro_costo
+		from centro_costo_2 cc2
+		inner join
+		centro_costo cc on cc.id_centro_costo = cc2.id_centro_costo
+		where
+		cc.id_centro_costo =#{ccostos.id_centro_costo}
+	</select>
+
+	<select id="listarCentroCostosPorIdPadreNivel3"
+		resultMap="rmCentroCostosPadre">
+		select
+		cc3.id_centro_costo_3 as
+		id_centro_costo,cc3.id_centro_costo_2 as
+		id_centro_costo_nvlsuperior,
+		cc3.nombre as
+		nombre,cc.id_empresa,cc.niveles,cc.id_tipo_centro_costo
+
+		from centro_costo_3 cc3
+		inner join centro_costo_2 cc2 on
+		cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+		inner join centro_costo
+		cc on cc.id_centro_costo = cc2.id_centro_costo
+		where
+		cc.id_centro_costo =#{ccostos.id_centro_costo}
+	</select>
+
+	<select id="listarCentroCostosPorIdPadreNivel4"
+		resultMap="rmCentroCostosPadre">
+		select cc4.id_centro_costo_4 as
+		id_centro_costo,cc4.id_centro_costo_3 as id_centro_costo_nvlsuperior
+		,
+		cc4.nombre as nombre,
+		cc.id_empresa,cc.niveles,cc.id_tipo_centro_costo
+		from centro_costo_4
+		cc4
+
+		inner join centro_costo_3 cc3 on
+		cc3.id_centro_costo_3 =
+		cc4.id_centro_costo_3
+		inner join
+		centro_costo_2 cc2 on
+		cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+		inner join centro_costo
+		cc on cc.id_centro_costo =
+		cc2.id_centro_costo
+		where cc.id_centro_costo
+		=#{ccostos.id_centro_costo}
+	</select>
+	<!-- ESTADO RESULTADO -->
+
+	<select id="listaCentroCostoxTipo" resultMap="rmCentroCostoTipo">
+			select cc.nombre, cc.descripcion AS des_cc , cc.niveles,cc.id_centro_costo, cc.id_tipo_centro_costo,
+				tcc.descripcion AS des_tcc, tcc.cuenta_consumo,
+				cc2.nombre  as nombre2, cc2.descripcion as descripcion2, cc2.id_centro_costo_2,
+				cc3.nombre  as nombre3, cc3.descripcion as descripcion3, cc3.id_centro_costo_3,
+				cc4.nombre  as nombre4, cc4.descripcion as descripcion4, cc4.id_centro_costo_4
+			from centro_costo cc
+			inner join tipo_centro_costo tcc on cc.id_tipo_centro_costo =tcc.id_tipo_centro_costo
+			left join centro_costo_2 cc2 on cc2.id_centro_costo= cc.id_centro_costo
+			left join centro_costo_3 cc3 on cc3.id_centro_costo_2= cc2.id_centro_costo_2
+			left join centro_costo_4 cc4 on cc4.id_centro_costo_3= cc3.id_centro_costo_3
+
+		where cc.id_tipo_centro_costo = #{costo.id_tipo_centro_costo} and cc.id_empresa=#{costo.id_empresa}
+
+
+
+
+
+	</select>
+</mapper>

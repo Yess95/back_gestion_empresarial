@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ptech.gemp.mappers.ClienteMapper">
+	
+	<resultMap id="rmCliente" type="com.ptech.gemp.domain._Clientes">
+		<result property="id_cliente" column="id_cliente" />
+		<result property="id_empresa" column="id_empresa" />
+		<result property="tipo_doc" column="tipo_doc" />
+		<result property="nro_doc" column="nro_doc" />
+		<result property="razon_social" column="razon_social" />
+		<result property="razon_comercial" column="razon_comercial" />
+		<result property="email" column="email" />
+		<result property="movil" column="movil" />
+		<result property="fijo" column="fijo" />
+		<result property="direccion_fiscal" column="direccion_fiscal" />
+		<result property="idubigeo" column="idubigeo" />
+		<association property="ubigeo" javaType="com.ptech.gemp.domain.Ubigeo"
+			column="idubigeo" resultMap="rmUbigeo" />		
+		<association property="tipodocumento" javaType="com.ptech.gemp.domain.Sutipodocumento"
+			column="codigosunat" resultMap="rmSuTipoDocuemnto" />
+		<collection property="documento" ofType="com.ptech.gemp.domain.__DocumentoGemp" 
+			column="id_cliente"	resultMap="rmDocumentoGemp" javaType="ArrayList" />
+
+	</resultMap>
+	
+	<resultMap id="rmSuTipoDocuemnto" type="com.ptech.gemp.domain.Sutipodocumento">
+        <result property="codigosunat"   column="codigosunat" />
+        <result property="descripcion"   column="descripcion" />      
+    </resultMap>
+    
+	<resultMap id="rmUbigeo" type="com.ptech.gemp.domain.Ubigeo">
+        <result property="idubigeo"   column="idubigeo" />
+        <result property="departamento"   column="departamento" />
+        <result property="provincia"   column="provincia" />
+        <result property="distrito"   column="distrito" />
+        <result property="estado"   column="estado" />
+        <result property="codigo"   column="codigo" />
+    </resultMap>
+    
+	<resultMap id="rmDocumentoGemp" type="com.ptech.gemp.domain.__DocumentoGemp">
+		<result property="id_documento" column="id_documento" />
+		<result property="total_soles" column="total_soles" />
+		<result property="fecha_documento" column="fecha_documento" />
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<association property="centro_costo" javaType="com.ptech.gemp.domain._Centro_Costo"
+			column="id_centro_costo" resultMap="rmCentroCostos" />
+	</resultMap>
+	
+	<resultMap id="rmCentroCostos" type="com.ptech.gemp.domain._Centro_Costo">
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<result property="id_tipo_centro_costo" column="id_tipo_centro_costo" />
+		<association property="tipoCentroCosto" javaType="com.ptech.gemp.domain._Tipo_Centro_Costo"
+			column="id_tipo_centro_costo" resultMap="rmTipoCentroCosta" />
+	</resultMap>
+	
+	<resultMap id="rmTipoCentroCosta" type="com.ptech.gemp.domain._Tipo_Centro_Costo">
+		<result property="id_tipo_centro_costo" column="id_tipo_centro_costo" />
+		<result property="descripcion" column="descripcion_tcc" />
+		<result property="codigo" column="codigo" />
+	</resultMap>	
+
+	<select id="retornaClientePorIdcliente" resultMap="rmCliente">
+		select c.id_cliente, c.id_empresa, c.tipo_doc, c.nro_doc, c.razon_social, c.razon_comercial, c.email, c.direccion_fiscal,c.idubigeo,
+    	u.idubigeo, u.departamento, u.provincia, u.distrito, u.estado, u.codigo 
+    	from cliente c 
+    	inner join ubigeo u on c.idubigeo = u.idubigeo 
+    	where c.id_cliente=#{param.id_cliente}
+	</select>
+	
+	<select id="retornaVentaClientexDocumento" resultMap="rmCliente">
+		select c.id_cliente, c.razon_social, d.id_documento, d.total_soles, d.fecha_documento, cc.id_tipo_centro_costo 
+		from cliente c
+		inner join documento d on d.id_cliente = c.id_cliente
+		inner join centro_costo cc on cc.id_centro_costo = d.id_centro_costo
+		where 
+		c.id_empresa=#{param.id_empresa} and (date_part('year',d.fecha_documento) = CAST(#{param.anio} as integer)) and cc.id_tipo_centro_costo = 5
+	</select>
+	
+
+	<select id="retornaVentaClientexDocumentoCC2" resultMap="rmCliente">
+		select c.id_cliente, c.razon_social, d.id_documento, d.total_soles, d.fecha_documento, cc.id_tipo_centro_costo
+		from cliente c
+		inner join documento d on c.id_cliente = d.id_cliente
+		inner join centro_costo_2 cc2 on d.id_centro_costo = cc2.id_centro_costo_2
+		inner join centro_costo cc on cc2.id_centro_costo = cc.id_centro_costo
+		where c.id_empresa=#{param.id_empresa} and (date_part('year',d.fecha_documento) = CAST(#{param.anio} as integer)) and cc.id_tipo_centro_costo = 5
+	</select>
+	
+	<select id="retornaVentaClientexDocumentoCC3" resultMap="rmCliente">
+		select c.id_cliente, c.razon_social, d.id_documento, d.total_soles, d.fecha_documento, cc.id_tipo_centro_costo
+		from cliente c
+		inner join documento d on c.id_cliente = d.id_cliente
+		inner join centro_costo_3 cc3 on d.id_centro_costo = cc3.id_centro_costo_3
+		inner join centro_costo_2 cc2 on cc3.id_centro_costo_2 = cc2.id_centro_costo_2
+		inner join centro_costo cc on cc2.id_centro_costo = cc.id_centro_costo
+		where c.id_empresa=#{param.id_empresa} and (date_part('year',d.fecha_documento) = CAST(#{param.anio} as integer)) and cc.id_tipo_centro_costo = 5
+	</select>
+	
+	<select id="retornaVentaClientexDocumentoCC4" resultMap="rmCliente">
+		select c.id_cliente, c.razon_social, d.id_documento, d.total_soles, d.fecha_documento, cc.id_tipo_centro_costo
+		from cliente c
+		inner join documento d on c.id_cliente = d.id_cliente
+		inner join centro_costo_4 cc4 on d.id_centro_costo = cc4.id_centro_costo_4
+		inner join centro_costo_3 cc3 on cc4.id_centro_costo_3 = cc3.id_centro_costo_3
+		inner join centro_costo_2 cc2 on cc3.id_centro_costo_2 = cc2.id_centro_costo_2
+		inner join centro_costo cc on cc2.id_centro_costo = cc.id_centro_costo
+		where c.id_empresa=#{param.id_empresa} and (date_part('year',d.fecha_documento) = CAST(#{param.anio} as integer)) and cc.id_tipo_centro_costo = 5
+	</select>
+	
+	<select id="listarClientePorEmpresa" resultMap="rmCliente">
+		select c.id_cliente, c.id_empresa, c.tipo_doc, d.descripcion, c.nro_doc, 
+		c.razon_social, c.razon_comercial, c.email, c.direccion_fiscal, c.movil, c.fijo, 
+		c.cuenta_detraccion, c.idubigeo 
+		from cliente c 
+		inner join sutipodocumentoidentidad d on c.tipo_doc = d.codigosunat
+		where c.id_empresa=#{param.id_empresa}
+	</select>
+
+</mapper>

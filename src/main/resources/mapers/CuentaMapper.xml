@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ptech.gemp.mappers.CuentaMapper">
+
+
+
+	<resultMap id="rmcuenta"	type="com.ptech.gemp.domain._Cuenta">
+		<result property="id_cuenta" column="id_cuenta" />
+		<result property="cod_tipo_cuenta" column="cod_tipo_cuenta" />
+		<result property="descripcion_cuenta" column="descripcion_cuenta" />
+		<result property="id_empresa" column="id_empresa" />
+		<collection property="lsCentro_costo_cuenta" ofType="com.ptech.gemp.domain._Centro_Costo_Cuenta"
+			column="id_cuenta" resultMap="rmCentroCostoCuenta" javaType="ArrayList" />
+		
+		<collection property="lsDatosAdicionales"	ofType="com.ptech.gemp.domain._Datos_adicionales" column="id_cuenta"
+			resultMap="rmLstDatosAdicionales" javaType="ArrayList" />
+
+	</resultMap>
+
+
+	<resultMap id="rmLstDatosAdicionales" type="com.ptech.gemp.domain._Datos_adicionales">
+		<result property="id_datos_adicionales" column="id_datos_adicionales" />
+		<result property="inventario_inicio" column="inventario_inicio" />
+		<result property="compra_mes" column="compra_mes" />
+		<result property="inventario_fin" column="inventario_fin" />
+		<result property="id_cuenta" column="id_cuenta_da" />
+
+		<result property="depreciacion" column="depreciacion" />
+		<result property="fecha_operacion" column="fecha_operacion" />
+		<result property="id_centro_costo" column="id_centro_costo_da" />
+		<result property="mes" column="mes" />
+		<result property="ano" column="ano" />
+	</resultMap>
+
+	<resultMap id="rmCentroCostoCuenta" type="com.ptech.gemp.domain._Centro_Costo_Cuenta">
+		<result property="id_centro_costo_cuentas" column="id_centro_costo_cuentas" />
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<result property="id_cuenta" column="id_cuenta_ccc" />
+		<result property="tipo_comportamiento_reporte1" column="tipo_comportamiento_reporte1" />
+		<result property="tipo_comportamiento_reporte2" column="tipo_comportamiento_reporte2" />
+		
+		<result property="niveles" column="niveles" />
+	</resultMap>
+
+	<select id="listaCuenta" resultMap="rmcuenta">
+		SELECT
+		c.descripcion_cuenta, c.cod_tipo_cuenta,
+		d.id_datos_adicionales, d.inventario_inicio, d.compra_mes, d.inventario_fin, d.id_cuenta as id_cuenta_da,
+		d.depreciacion, d.fecha_operacion, d.id_centro_costo as id_centro_costo_da, d.mes, d.ano
+		FROM datos_adicionales d 
+		INNER JOIN cuenta c ON d.id_cuenta = c.id_cuenta
+		WHERE d.id_cuenta = #{datos.id_cuenta} and d.ano = #{datos.ano} and d.id_centro_costo = #{datos.id_centro_costo}
+	</select>
+	
+	<select id="listarCuentasCentroCostoCuenta" resultMap="rmcuenta">
+		select c.id_cuenta,c.cod_tipo_cuenta,c.descripcion_cuenta,ccc.niveles,ccc.id_centro_costo, ccc.id_cuenta as id_cuenta_ccc, c.id_empresa
+			from cuenta c
+			inner join centro_costo_cuentas ccc on ccc.id_cuenta = c.id_cuenta
+			where c.id_empresa=#{cuenta.id_empresa}
+			and ccc.tipo_comportamiento_reporte2 = #{cuenta.centro_costo_cuenta.tipo_comportamiento_reporte2}
+			order by c.cod_tipo_cuenta desc
+	</select>
+
+	<select id="retornaCuentasPorCentroCostoYTipoCuenta" resultMap="rmcuenta">
+		select c.id_cuenta,c.cod_tipo_cuenta,c.descripcion_cuenta,ccc.niveles,ccc.id_centro_costo, ccc.id_cuenta as id_cuenta_ccc, c.id_empresa
+			from cuenta c
+			inner join centro_costo_cuentas ccc on ccc.id_cuenta = c.id_cuenta
+			where c.id_empresa=#{cuenta.id_empresa}
+			and ccc.tipo_comportamiento_reporte1 = #{cuenta.centro_costo_cuenta.tipo_comportamiento_reporte1}
+			and c.cod_tipo_cuenta=#{cuenta.cod_tipo_cuenta}
+			and ccc.id_centro_costo = #{cuenta.centro_costo_cuenta.id_centro_costo}
+			and ccc.niveles = #{cuenta.centro_costo_cuenta.niveles}
+	</select>
+	<select id="retornaCuentasPorCentroCostoYTipoCuentaDatosAdicionales" resultMap="rmcuenta">
+		select c.id_cuenta,c.cod_tipo_cuenta,c.descripcion_cuenta,ccc.niveles,ccc.id_centro_costo, ccc.id_cuenta as id_cuenta_ccc, c.id_empresa
+			from cuenta c
+			inner join centro_costo_cuentas ccc on ccc.id_cuenta = c.id_cuenta
+			where c.id_empresa=#{cuenta.id_empresa}
+			and c.cod_tipo_cuenta=#{cuenta.cod_tipo_cuenta}
+			and ccc.id_centro_costo = #{cuenta.centro_costo_cuenta.id_centro_costo}
+			and ccc.niveles = #{cuenta.centro_costo_cuenta.niveles}
+	</select>
+		<select id="retornaCuentasPorCentroCostoCostoVenta" resultMap="rmcuenta">
+		select c.id_cuenta,c.cod_tipo_cuenta,c.descripcion_cuenta,ccc.niveles,ccc.id_centro_costo, ccc.id_cuenta as id_cuenta_ccc, c.id_empresa
+			from cuenta c
+			inner join centro_costo_cuentas ccc on ccc.id_cuenta = c.id_cuenta
+			where c.id_empresa=#{cuenta.id_empresa}
+			and ccc.id_centro_costo = #{cuenta.centro_costo_cuenta.id_centro_costo}
+			and ccc.niveles = #{cuenta.centro_costo_cuenta.niveles}
+	</select>
+	
+	<select id="retornaCuentaDAO" resultMap="rmcuenta">
+		select  c.id_cuenta,c.descripcion_cuenta, c.cod_tipo_cuenta,da.depreciacion,da.mes
+		from cuenta c
+		left join datos_adicionales da on c.id_cuenta = da.id_cuenta
+		where c.cod_tipo_cuenta =#{cuenta.cod_tipo_cuenta}
+		and da.ano =#{cuenta.periodo_anno}
+		
+	</select>
+
+</mapper>

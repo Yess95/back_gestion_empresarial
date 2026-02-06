@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ptech.gemp.mappers.DatosAdicionalesMapper">
+
+
+	<resultMap id="rmDatosAdicionales" type="com.ptech.gemp.domain._Datos_adicionales">
+		<result property="id_datos_adicionales" column="id_datos_adicionales" />
+		<result property="inventario_inicio" column="inventario_inicio" />
+		<result property="compra_mes" column="compra_mes" />
+		<result property="inventario_fin" column="inventario_fin" />
+		<result property="id_cuenta" column="id_cuenta" />
+
+		<result property="depreciacion" column="depreciacion" />
+		<result property="fecha_operacion" column="fecha_operacion" />
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<result property="mes" column="mes" />
+		<result property="ano" column="ano" />
+	</resultMap>
+
+	<select id="retornaDAPorCuentaYCentroCostoNivel1" resultMap="rmDatosAdicionales">
+		select da.inventario_inicio , da.compra_mes, da.inventario_fin, da.id_cuenta, da.id_centro_costo, da.mes , da.ano
+		from datos_adicionales da
+		inner join centro_costo cc on da.id_centro_costo = cc.id_centro_costo
+		inner join centro_costo_cuentas ccc on ccc.id_cuenta = da.id_cuenta and ccc.id_centro_costo = cc.id_centro_costo
+		where da.ano = #{datosadicionales.ano}
+		and ccc.id_cuenta = #{datosadicionales.id_cuenta}
+		and cc.id_centro_costo = #{datosadicionales.id_centro_costo}
+	</select>
+	<select id="retornaDAPorCuentaYCentroCostoNivel2" resultMap="rmDatosAdicionales">
+		select da.inventario_inicio , da.compra_mes, da.inventario_fin, da.id_cuenta, da.id_centro_costo, da.mes , da.ano
+		from datos_adicionales da
+		inner join centro_costo_2 cc2 on da.id_centro_costo = cc2.id_centro_costo_2
+		inner join centro_costo_cuentas ccc on ccc.id_cuenta = da.id_cuenta and ccc.id_centro_costo = cc2.id_centro_costo_2
+		where da.ano = #{datosadicionales.ano}
+		and ccc.id_cuenta = #{datosadicionales.id_cuenta}
+		and cc2.id_centro_costo_2 = #{datosadicionales.id_centro_costo}
+	</select>
+	<select id="retornaDAPorCuentaYCentroCostoNivel3" resultMap="rmDatosAdicionales">
+		select da.inventario_inicio , da.compra_mes, da.inventario_fin, da.id_cuenta, da.id_centro_costo, da.mes , da.ano
+		from datos_adicionales da
+		inner join centro_costo_3 cc3 on da.id_centro_costo = cc3.id_centro_costo_3
+		inner join centro_costo_cuentas ccc on ccc.id_cuenta = da.id_cuenta and ccc.id_centro_costo = cc3.id_centro_costo_3
+		where da.ano = #{datosadicionales.ano}
+		and ccc.id_cuenta = #{datosadicionales.id_cuenta}
+		and cc3.id_centro_costo_3 = #{datosadicionales.id_centro_costo}
+	</select>
+	<select id="retornaDAPorCuentaYCentroCostoNivel4" resultMap="rmDatosAdicionales">
+		select da.inventario_inicio , da.compra_mes, da.inventario_fin, da.id_cuenta, da.id_centro_costo, da.mes , da.ano
+		from datos_adicionales da
+		inner join centro_costo_4 cc4 on da.id_centro_costo = cc4.id_centro_costo_4
+		inner join centro_costo_cuentas ccc on ccc.id_cuenta = da.id_cuenta and ccc.id_centro_costo = cc4.id_centro_costo_4
+		where da.ano = #{datosadicionales.ano}
+		and ccc.id_cuenta = #{datosadicionales.id_cuenta}
+		and cc4.id_centro_costo_4 = #{datosadicionales.id_centro_costo}
+	</select>
+	
+		<select id="retornaDAPorCuentaYCentroCostoPadreNivel1" resultMap="rmDatosAdicionales">
+		select da.inventario_inicio , da.compra_mes, da.inventario_fin, da.id_cuenta, da.id_centro_costo, da.mes , da.ano
+		from datos_adicionales da
+		inner join centro_costo cc on da.id_centro_costo = cc.id_centro_costo
+		inner join centro_costo_cuentas ccc on ccc.id_cuenta = da.id_cuenta and ccc.id_centro_costo = cc.id_centro_costo
+		where da.ano = #{datosadicionales.ano}
+		and ccc.id_cuenta = #{datosadicionales.id_cuenta}
+		and cc.id_centro_costo = #{datosadicionales.id_centro_costo}
+	</select>
+	<select id="retornaDAPorCuentaYCentroCostoPadreNivel2" resultMap="rmDatosAdicionales">
+		select da.inventario_inicio , da.compra_mes, da.inventario_fin, da.id_cuenta, da.id_centro_costo, da.mes , da.ano
+		from datos_adicionales da
+		inner join centro_costo cc on da.id_centro_costo = cc.id_centro_costo
+		inner join centro_costo_2 cc2 on cc.id_centro_costo = cc2.id_centro_costo
+		inner join centro_costo_cuentas ccc on ccc.id_cuenta = da.id_cuenta and ccc.id_centro_costo = cc2.id_centro_costo_2
+		where da.ano = #{datosadicionales.ano}
+		and ccc.id_cuenta = #{datosadicionales.id_cuenta}
+		and cc.id_centro_costo = #{datosadicionales.id_centro_costo}
+	</select>
+	<select id="retornaDAPorCuentaYCentroCostoPadreNivel3" resultMap="rmDatosAdicionales">
+		select da.inventario_inicio , da.compra_mes, da.inventario_fin, da.id_cuenta, da.id_centro_costo, da.mes , da.ano
+		from datos_adicionales da
+		inner join centro_costo cc on da.id_centro_costo = cc.id_centro_costo
+		inner join centro_costo_2 cc2 on cc.id_centro_costo = cc2.id_centro_costo
+		inner join centro_costo_3 cc3 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+		inner join centro_costo_cuentas ccc on ccc.id_cuenta = da.id_cuenta and ccc.id_centro_costo = cc3.id_centro_costo_3
+		where da.ano = #{datosadicionales.ano}
+		and ccc.id_cuenta = #{datosadicionales.id_cuenta}
+		and cc.id_centro_costo = #{datosadicionales.id_centro_costo}
+	</select>
+	<select id="retornaDAPorCuentaYCentroCostoPadreNivel4" resultMap="rmDatosAdicionales">
+		select da.inventario_inicio , da.compra_mes, da.inventario_fin, da.id_cuenta, da.id_centro_costo, da.mes , da.ano
+		from datos_adicionales da
+		inner join centro_costo cc on da.id_centro_costo = cc.id_centro_costo
+		inner join centro_costo_2 cc2 on cc.id_centro_costo = cc2.id_centro_costo
+		inner join centro_costo_3 cc3 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+		inner join centro_costo_4 cc4 on cc3.id_centro_costo_3 = cc4.id_centro_costo_3
+		inner join centro_costo_cuentas ccc on ccc.id_cuenta = da.id_cuenta and ccc.id_centro_costo = cc4.id_centro_costo_4
+		where da.ano = #{datosadicionales.ano}
+		and ccc.id_cuenta = #{datosadicionales.id_cuenta}
+		and cc.id_centro_costo = #{datosadicionales.id_centro_costo}
+	</select>
+	
+
+</mapper>

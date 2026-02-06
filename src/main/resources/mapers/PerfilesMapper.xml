@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ptech.gemp.mappers.PerfilesMapper">
+    <resultMap id="rmPerfiles" type="com.ptech.gemp.domain.Perfiles">
+        <result property="id_perfiles"   column="id_perfiles" />
+        <result property="nombres"   column="nombres" />
+        <result property="estado"   column="estado" />
+    </resultMap>
+    
+     <resultMap id="rmTotal" type="com.ptech.gemp.domain.Pagination">
+        <result property="cantidad"   column="cantidad" />
+    </resultMap>
+    
+    <resultMap id="rmPaginaPerfil" type="com.ptech.gemp.domain.Pagina">
+        <result property="idpagina"   column="idpagina" />
+        <result property="id_perfiles"   column="id_perfiles" />
+        <result property="descripcion"   column="descripcion" />
+        <result property="idperfilespaginas"   column="idperfilespaginas" />
+        <result property="estado"   column="estado" />
+        <result property="descripcionmodulo"   column="descmodulo" />
+    </resultMap>
+    
+    <resultMap id="rmModulo" type="com.ptech.gemp.domain.Modulo">
+        <result property="idmodulo"   column="idmodulom" />
+        <result property="descripcion"   column="descripcionm" />
+        <result property="icono"   column="iconom" />
+        <result property="estado"   column="estadom" />
+    </resultMap>
+    
+    <resultMap id="rmModuloAgrupa" type="com.ptech.gemp.domain.Modulo">
+        <result property="idmodulo"   column="idmodulom" />
+        <result property="descripcion"   column="descripcionm" />
+        <result property="icono"   column="iconom" />
+        <result property="estado"   column="estadom" />
+        <collection property="lsPaginas"
+			ofType="com.ptech.gemp.domain.Pagina" column="idmodulo"
+			resultMap="rmPaginaPerfilAgrupa" />
+    </resultMap>
+    
+    
+    <select id="retornaPerfilesPorEstado"  resultMap="rmPerfiles">
+        select p.id_perfiles,p.nombres,p.estado,p.ambito 
+		from perfiles p
+		inner join empleadoperfiles ep on p.id_perfiles=ep.idperfiles
+		inner join empleadoempresa ee on ee.idempleado=ep.idempleado
+		 where <!--  ee.idempresa=#{perfiles.idempresa}  -->
+        <if test="perfiles.estado != null and perfiles.estado != '' and perfiles.estado ==1">           
+             p.estado =1
+        </if>
+        <if test="perfiles.estado != null and perfiles.estado != '' and perfiles.estado ==2">           
+             p.estado =0
+        </if>
+        <if test="perfiles.offset != null and perfiles.limit != null">           
+            offset #{perfiles.offset} limit #{perfiles.limit}
+        </if>
+    </select>
+    <select id="retornaPerfilesLikePorNombre"  resultMap="rmPerfiles">
+        select id_perfiles,nombres,estado,ambito 
+        from perfiles 
+        where upper(nombres) like upper(concat('%',#{perfiles.nombres},'%')) and idempresa=#{perfiles.idempresa}
+        <if test="perfiles.offset != null and perfiles.limit != null">           
+            offset #{perfiles.offset} limit #{perfiles.limit}
+        </if>
+    </select>
+    
+    <select id="retornaPaginasMapPorPerfil" parameterType="com.ptech.gemp.domain.Perfiles" resultMap="rmPaginaPerfil">
+        select *,0 as estado,#{id_perfiles} as idperfil from view_paginasperfiles o left join agrupadormodulospaginas ag on ag.idpagina=o.idpagina where  o.idpagina not in(
+        select uo.idpagina from perfilespaginas uo where uo.idperfil=#{id_perfiles} 
+        )and ag.idagrupadormodulos=#{idagrupadormodulos}	
+        union
+        select *,1 as estado,#{id_perfiles} as idperfil from view_paginasperfiles o left join agrupadormodulospaginas ag on ag.idpagina=o.idpagina where  o.idpagina in(
+        select uo.idpagina from perfilespaginas uo where uo.idperfil=#{id_perfiles}
+        )and ag.idagrupadormodulos=#{idagrupadormodulos}
+    </select>
+    
+    <select id="retornaPaginasMapPorPerfilAgrupado" parameterType="com.ptech.gemp.domain.Perfiles" resultMap="rmModuloAgrupa">
+        select *,0 as estadop,#{id_perfiles} as idperfil from view_paginasperfiles o left join agrupadormodulospaginas ag on ag.idpagina=o.idpagina where  o.idpagina not in(
+        select uo.idpagina from perfilespaginas uo where uo.idperfil=#{id_perfiles} and uo.idagrupadormodulos=#{idagrupadormodulos}
+        )and ag.idagrupadormodulos=#{idagrupadormodulos}	
+        union
+        select *,1 as estadop,#{id_perfiles} as idperfil from view_paginasperfiles o left join agrupadormodulospaginas ag on ag.idpagina=o.idpagina where  o.idpagina in(
+        select uo.idpagina from perfilespaginas uo where uo.idperfil=#{id_perfiles} and uo.idagrupadormodulos=#{idagrupadormodulos}
+        )and ag.idagrupadormodulos=#{idagrupadormodulos} order by 1 asc
+
+    </select>
+    
+    <select id="retornaCantidadList"  resultMap="rmTotal">
+        select count(*) as cantidad 
+        from perfiles p
+		inner join empleadoperfiles ep on p.id_perfiles=ep.idperfiles
+		inner join empleadoempresa ee on ee.idempleado=ep.idempleado
+		where ee.idempresa=#{perfiles.idempresa}
+        <if test="perfiles.estado != null and perfiles.estado != '' and perfiles.estado ==1">           
+            and p.estado =1
+        </if>
+        <if test="perfiles.estado != null and perfiles.estado != '' and perfiles.estado ==2">           
+            and p.estado =0
+        </if>       
+    </select>
+    
+        <select id="listPaginas"  resultMap="rmPaginaPerfil">
+        select  p.idpagina, p.descripcion, p.estado ,pg.id_perfiles, m.descripcion as descmodulo
+		from pagina p 
+    	left join perfilespaginas pg on p.idpagina=pg.idpagina and pg.id_perfiles = #{perfilespaginas.id_perfiles}  
+        inner join modulo m on p.idmodulo = m.idmodulo order by descmodulo
+        <!-- select  p.idpagina, p.descripcion, p.estado ,pg.id_perfiles, m.descripcion
+		from pagina p 
+    	left join perfilespaginas pg on p.idpagina=pg.idpagina and pg.id_perfiles = #{perfilespaginas.id_perfiles}  order by p.descripcion
+        inner join modulos m on p.idmodulo = m.idmodulo -->
+    </select>
+    
+</mapper>

@@ -1,0 +1,847 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ptech.gemp.mappers.DocumentoGempMapper">
+	
+	<resultMap id="rmDocumentoGemp" type="com.ptech.gemp.domain.__DocumentoGemp">
+		<result property="id_documento" column="id_documento" />
+		<result property="id_empresa" column="id_empresa" />
+		<result property="subtotal_soles" column="subtotal_soles" />
+		<result property="total_soles" column="total_soles" />
+		<result property="total_percepciones" column="total_percepciones" />
+		<result property="total_detracciones" column="total_detracciones" />
+		<result property="sub_total" column="sub_total" />
+		<result property="id_cliente" column="id_cliente" />
+		<result property="serie_comprobante" column="serie_comprobante" />
+		<result property="nro_comprobante" column="nro_comprobante" />
+		<result property="fecha_documento" column="fecha_documento" />
+		<result property="cod_moneda" column="cod_moneda" />
+		<result property="estado" column="estado" />
+		<result property="descripcion" column="descripcion" />
+		<result property="cod_tipo_documento" column="cod_tipo_documento" />
+		<result property="tipo_operacion" column="tipo_operacion" />
+		<result property="total_igv" column="total_igv" />
+		<result property="estado_pagado" column="estado_pagado" />
+		<result property="tipo_cambio" column="tipo_cambio" />
+		<result property="fecha_registro" column="fecha_registro" />
+		<result property="id_ingreso" column="id_ingreso" />
+		<result property="id_egreso" column="id_egreso" />
+		<result property="monto_detraccion" column="monto_detraccion" />
+		<result property="monto_percepcion" column="monto_percepcion" />
+		<result property="monto_igv" column="monto_igv" />
+		<result property="fecha_pago_detraccion" column="fecha_pago_detraccion" />
+		<result property="id_centro_costo" column="id_centro_costo" />
+		<result property="id_cuenta" column="id_cuenta" />
+		<result property="total_pagado" column="total_pagado" />
+		<association property="ingreso" javaType="com.ptech.gemp.domain._Ingreso"
+			column="id_ingreso" resultMap="rmIngreso" />
+		<association property="egreso" javaType="com.ptech.gemp.domain._Egreso"
+			column="id_egreso" resultMap="rmEgreso" />
+		<collection property="lspagos_documentos"	ofType="com.ptech.gemp.domain.__Pagos_documento" column="id_documento"
+			resultMap="rmPagosDocumento" javaType="ArrayList" />
+		
+	</resultMap>
+
+	<resultMap id="rmIngreso" type="com.ptech.gemp.domain._Ingreso">
+		<result property="id_ingreso" column="id_ingreso" />
+		<result property="id_empresa" column="id_empresa" />
+		<result property="tipo_cobro" column="tipo_cobro" />
+		<result property="cobro" column="cobro" />
+		<result property="cuenta_numero" column="cuenta_numero" />
+		<result property="fecha_estimada_cobro" column="fecha_estimada_cobro_i" />
+		<result property="fecha_real_cobro" column="fecha_real_cobro" />
+		<result property="descripcion" column="descripcion" />
+		<result property="cuenta_ingreso" column="cuenta_ingreso" />
+	</resultMap>
+	
+	<resultMap id="rmEgreso" type="com.ptech.gemp.domain._Egreso">
+		<result property="id_egreso" column="id_egreso" />
+		<result property="id_empresa" column="id_empresa" />
+		<result property="tipo_cobro" column="tipo_cobro" />
+		<result property="cobro" column="cobro" />
+		<result property="cuenta_numero" column="cuenta_numero" />
+		<result property="fecha_estimada_cobro" column="fecha_estimada_cobro_e" />
+		<result property="fecha_real_cobro" column="fecha_real_cobro" />
+		<result property="descripcion" column="descripcion" />
+		<result property="cuenta_egreso" column="cuenta_egreso" />
+	</resultMap>
+	
+	<resultMap id="rmPagosDocumento" type="com.ptech.gemp.domain.__Pagos_documento">
+        <result property="id_pagos_documento"   column="id_pagos_documento" />
+        <result property="id_documento"   column="id_documento_pd" />
+        <result property="monto_pagado"   column="monto_pagado" />
+        <result property="moneda"   column="moneda" />
+        <result property="fecha_pago"   column="fecha_pago" />
+        
+    </resultMap>
+	
+
+	<select id="listarCentroCostosFlujodeInversionIngresos" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+        inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+    	left join pagos_documento pd on doc.id_documento =  pd.id_documento
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and  doc.id_cuenta = #{documentoGemp.id_cuenta} 
+    	and doc.id_centro_costo=#{documentoGemp.id_centro_costo}
+    	and (date_part('year',i.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer))  
+    	and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2}
+	</select>
+	
+	<select id="listarCentroCostosFlujodeInversionEgresos" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+    	left join pagos_documento pd on doc.id_documento =  pd.id_documento
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and  doc.id_cuenta = #{documentoGemp.id_cuenta} 
+    	and doc.id_centro_costo=#{documentoGemp.id_centro_costo}
+    	and (date_part('year',e.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer))
+    	and ccc.tipo_comportamiento_reporte2 =  #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2}
+	</select>
+	
+	<select id="retornaDocumentoFlujoFinancieroIngresos" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+	
+		inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+		left join pagos_documento pd on doc.id_documento =  pd.id_documento
+		where   doc.id_empresa = #{documentoGemp.id_empresa}
+		and doc.id_cuenta = #{documentoGemp.id_cuenta}
+		and doc.id_centro_costo =#{documentoGemp.id_centro_costo}
+		and (date_part('year',i.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer))
+		and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2} 
+		
+	</select>
+	
+	<select id="retornaDocumentoFlujoFinancieroEgreso" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+	
+		inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+		left join pagos_documento pd on doc.id_documento =  pd.id_documento
+		where   doc.id_empresa = #{documentoGemp.id_empresa}
+		and doc.id_cuenta = #{documentoGemp.id_cuenta}
+		and doc.id_centro_costo =#{documentoGemp.id_centro_costo}
+		and (date_part('year',e.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer))
+		and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2} 
+	
+	</select>
+	
+	<select id="retornaDocumentoPorIdCentroCostoIngreso" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+        left join pagos_documento pd on doc.id_documento =  pd.id_documento
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and	doc.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	<if test="documentoGemp.id_tipo_centro_costo == 5">
+        	and doc.id_cuenta IS NULL 
+		</if>
+    	and (date_part('year',i.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer)) 
+	</select>
+	<select id="retornaDocumentoPorIdCentroCosto2Ingreso" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = doc.id_centro_costo
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo 
+        left join pagos_documento pd on doc.id_documento =  pd.id_documento 
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and c.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	<if test="documentoGemp.id_tipo_centro_costo == 5">
+        	and doc.id_cuenta IS NULL 
+		</if>
+    	and (date_part('year',i.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer)) 
+    	
+	</select>
+	<select id="retornaDocumentoPorIdCentroCosto3Ingreso" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo 
+        left join pagos_documento pd on doc.id_documento =  pd.id_documento
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and c.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	<if test="documentoGemp.id_tipo_centro_costo == 5">
+        	and doc.id_cuenta IS NULL 
+		</if> 
+    	and (date_part('year',i.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer))  
+	</select>
+	<select id="retornaDocumentoPorIdCentroCosto4Ingreso" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+        inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = cc4.id_centro_costo_3
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo
+        left join pagos_documento pd on doc.id_documento =  pd.id_documento
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and	c.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	<if test="documentoGemp.id_tipo_centro_costo == 5">
+        	and doc.id_cuenta IS NULL 
+		</if>
+    	and (date_part('year',i.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer))  
+	</select>
+	
+	
+	<select id="retornaDocumentoPorIdCentroCostoEgreso" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo cc on cc.id_centro_costo= doc.id_centro_costo
+        inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta and doc.id_centro_costo = ccc.id_centro_costo
+        left join pagos_documento pd on doc.id_documento =  pd.id_documento
+        where doc.id_empresa = #{documentoGemp.id_empresa} 
+        and (date_part('year',e.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer))  
+    	and ccc.id_centro_costo = #{documentoGemp.id_centro_costo}
+    	and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2}
+    	and ccc.niveles = #{documentoGemp.centro_costo_nivel}
+	</select>
+	<select id="retornaDocumentoPorIdCentroCosto2Egreso" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        
+        inner join centro_costo_2 cc2 on  cc2.id_centro_costo_2 = doc.id_centro_costo  
+        inner join centro_costo cc on cc.id_centro_costo = cc2.id_centro_costo  
+        inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta and cc2.id_centro_costo_2 = ccc.id_centro_costo
+        left join pagos_documento pd on doc.id_documento =  pd.id_documento
+        
+        where doc.id_empresa = #{documentoGemp.id_empresa}
+        and (date_part('year',e.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer))  
+        and cc.id_centro_costo = #{documentoGemp.id_centro_costo}
+    	and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2}
+    	and ccc.niveles = #{documentoGemp.centro_costo_nivel}
+	</select>
+	<select id="retornaDocumentoPorIdCentroCosto3Egreso" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+		
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+        inner join centro_costo_2 cc2 on  cc2.id_centro_costo_2 = cc3.id_centro_costo_2  
+        inner join centro_costo cc on cc.id_centro_costo = cc2.id_centro_costo  
+        inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta and  cc3.id_centro_costo_3 = ccc.id_centro_costo
+        left join pagos_documento pd on doc.id_documento =  pd.id_documento
+        
+        where doc.id_empresa = #{documentoGemp.id_empresa}
+         and (date_part('year',e.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer))  
+        and cc.id_centro_costo = #{documentoGemp.id_centro_costo}
+    	and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2}
+    	and ccc.niveles = #{documentoGemp.centro_costo_nivel}
+	</select>
+	<select id="retornaDocumentoPorIdCentroCosto4Egreso" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        
+        inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo 
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = cc4.id_centro_costo_3
+        inner join centro_costo_2 cc2 on  cc2.id_centro_costo_2 = cc3.id_centro_costo_3 
+        inner join centro_costo cc on cc.id_centro_costo = cc2.id_centro_costo  
+         inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta and   cc4.id_centro_costo_4 = ccc.id_centro_costo       
+        left join pagos_documento pd on doc.id_documento =  pd.id_documento
+        where doc.id_empresa = #{documentoGemp.id_empresa}
+        and (date_part('year',e.fecha_estimada_cobro) = CAST(#{documentoGemp.periodo_anno} as integer) 
+    		or date_part('year',pd.fecha_pago) = CAST(#{documentoGemp.periodo_anno} as integer))
+        and cc.id_centro_costo = #{documentoGemp.id_centro_costo}
+    	and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2}
+    	and ccc.niveles = #{documentoGemp.centro_costo_nivel}
+	</select>
+	
+		<select id="retornaDocumentoFlujoOperativoSemanalEgres" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 1">
+       		inner join centro_costo cc on cc.id_centro_costo = doc.id_centro_costo
+       	</if>
+       	<if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 2">
+       		inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = doc.id_centro_costo
+       	</if>
+       	<if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 3">
+       		inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+       	</if>
+       <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 4">
+       		inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo
+       	</if>
+       	 inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+       	left join pagos_documento pd on doc.id_documento =  pd.id_documento
+       	
+      	   where doc.id_empresa = #{documentoGemp.id_empresa}
+        	and (e.fecha_estimada_cobro between #{documentoGemp.fechaSemanaIni} and #{documentoGemp.fechaSemanaFin}
+        		 or pd.fecha_pago between #{documentoGemp.fechaSemanaIni} and #{documentoGemp.fechaSemanaFin} )
+        	and doc.id_cuenta = #{documentoGemp.id_cuenta}
+        	and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2}
+         <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 1">
+       		and cc.id_centro_costo =#{documentoGemp.id_centro_costo}
+       	</if>
+        <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 2">
+       		and cc2.id_centro_costo_2 =#{documentoGemp.id_centro_costo}
+       	</if>
+        <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 3">
+       		and cc3.id_centro_costo_3 =#{documentoGemp.id_centro_costo}
+       	</if>
+   		 <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 4">
+       		and cc4.id_centro_costo_4 =#{documentoGemp.id_centro_costo}
+       	</if>
+       	
+	</select>
+	<select id="retornaDocumentoFlujoOperativoSemanalEgres2" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+		inner join egreso e on doc.id_egreso = e.id_egreso
+       
+		inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+		left join pagos_documento pd on doc.id_documento =  pd.id_documento
+       	
+		where doc.id_empresa = #{documentoGemp.id_empresa}
+        	and (e.fecha_estimada_cobro between #{documentoGemp.fechaFiltroPrimeraSem} and #{documentoGemp.fechaFiltroUltimaSem} 
+        		or pd.fecha_pago between #{documentoGemp.fechaFiltroPrimeraSem} and #{documentoGemp.fechaFiltroUltimaSem})
+        	and doc.id_cuenta = #{documentoGemp.id_cuenta}
+			and doc.id_centro_costo = #{documentoGemp.id_centro_costo}
+        	and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2}
+      		and ccc.niveles =#{documentoGemp.centro_costo_nivel}
+	</select>
+	<select id="retornaDocumentoFlujoOperativoSemanal" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+        <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 1">
+       		inner join centro_costo cc on cc.id_centro_costo = doc.id_centro_costo
+       	</if>
+       	<if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 2">
+       		inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = doc.id_centro_costo
+       	</if>
+       	<if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 3">
+       		inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+       	</if>
+       <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 4">
+       		inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo
+       	</if>
+       		left join pagos_documento pd on doc.id_documento =  pd.id_documento
+      	   where doc.id_empresa = #{documentoGemp.id_empresa}
+        	and (i.fecha_estimada_cobro between #{documentoGemp.fechaSemanaIni} and #{documentoGemp.fechaSemanaFin} 
+        		or pd.fecha_pago between #{documentoGemp.fechaSemanaIni} and #{documentoGemp.fechaSemanaFin})
+        <if test="documentoGemp.id_tipo_centro_costo == 5">
+        	and doc.id_cuenta is null
+		</if>
+		
+        <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 1">
+       		and cc.id_centro_costo =#{documentoGemp.id_centro_costo}
+       	</if>
+        <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 2">
+       		and cc2.id_centro_costo_2 =#{documentoGemp.id_centro_costo}
+       	</if>
+        <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 3">
+       		and cc3.id_centro_costo_3 =#{documentoGemp.id_centro_costo}
+       	</if>
+   		 <if test="documentoGemp.centro_costo_nivel != null and documentoGemp.centro_costo_nivel == 4">
+       		and cc4.id_centro_costo_4 =#{documentoGemp.id_centro_costo}
+       	</if>
+       	
+	</select>
+		<select id="listarCentroCostosFlujodeInversionEgresosxCuenta" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+		
+		inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+		left join pagos_documento pd on doc.id_documento =  pd.id_documento
+		where   doc.id_empresa = #{documentoGemp.id_empresa}
+		and doc.id_cuenta = #{documentoGemp.id_cuenta}
+		and doc.id_centro_costo = #{documentoGemp.id_centro_costo}
+		and (e.fecha_estimada_cobro between #{documentoGemp.fechaFiltroPrimeraSem} and #{documentoGemp.fechaFiltroUltimaSem}
+        		 or pd.fecha_pago between #{documentoGemp.fechaFiltroPrimeraSem} and #{documentoGemp.fechaFiltroUltimaSem} )
+		and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2} 
+		and ccc.niveles=#{documentoGemp.centro_costo_nivel}
+	</select>
+	
+			<select id="listarCentroCostosFlujodeInversionIngresosxCuenta" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+		
+		inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+		left join pagos_documento pd on doc.id_documento =  pd.id_documento
+		where   doc.id_empresa = #{documentoGemp.id_empresa}
+		and doc.id_cuenta = #{documentoGemp.id_cuenta}
+		and doc.id_centro_costo = #{documentoGemp.id_centro_costo}
+		and (i.fecha_estimada_cobro between #{documentoGemp.fechaFiltroPrimeraSem} and #{documentoGemp.fechaFiltroUltimaSem} 
+        		or pd.fecha_pago between #{documentoGemp.fechaFiltroPrimeraSem} and #{documentoGemp.fechaFiltroUltimaSem})
+		and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2} 
+		and ccc.niveles =#{documentoGemp.centro_costo_nivel}
+	</select>
+	
+	<select id="retornaDocPorCentroCostoNivel1VN" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+       	inner join centro_costo cc on cc.id_centro_costo = doc.id_centro_costo
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and doc.id_cuenta IS NULL
+       	and cc.id_centro_costo =#{documentoGemp.id_centro_costo}
+	</select>
+	<select id="retornaDocPorCentroCostoNivel2VN" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+       	inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = doc.id_centro_costo
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and doc.id_cuenta IS NULL
+       	and cc2.id_centro_costo_2 =#{documentoGemp.id_centro_costo}
+	</select>
+	<select id="retornaDocPorCentroCostoNivel3VN" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+       	inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and doc.id_cuenta IS NULL
+       	and cc3.id_centro_costo_3 =#{documentoGemp.id_centro_costo}
+	</select>
+	<select id="retornaDocPorCentroCostoNivel4VN" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+       	inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and doc.id_cuenta IS NULL
+       	and cc4.id_centro_costo_4 =#{documentoGemp.id_centro_costo}
+	</select>
+	
+	<select id="retornaDocPorCuentaYCentroCostoNivel1Egreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+       	inner join centro_costo cc on cc.id_centro_costo = doc.id_centro_costo
+       	inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta AND ccc.id_centro_costo=cc.id_centro_costo
+       	
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and ccc.tipo_comportamiento_reporte1 = #{documentoGemp.tipo_comportamiento}
+        and ccc.id_cuenta = #{documentoGemp.id_cuenta}
+        and cc.id_centro_costo = #{documentoGemp.id_centro_costo}
+	</select>
+	<select id="retornaDocPorCuentaYCentroCostoNivel2Egreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+       	inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = doc.id_centro_costo
+       	inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta AND ccc.id_centro_costo=cc2.id_centro_costo_2
+       	
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and ccc.tipo_comportamiento_reporte1 = #{documentoGemp.tipo_comportamiento}
+        and ccc.id_cuenta = #{documentoGemp.id_cuenta}
+        and cc2.id_centro_costo_2 = #{documentoGemp.id_centro_costo}
+	</select>
+	<select id="retornaDocPorCuentaYCentroCostoNivel3Egreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+       	inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+       	inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta AND ccc.id_centro_costo=cc3.id_centro_costo_3
+       	
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and ccc.tipo_comportamiento_reporte1 = #{documentoGemp.tipo_comportamiento}
+        and ccc.id_cuenta = #{documentoGemp.id_cuenta}
+        and cc3.id_centro_costo_3 = #{documentoGemp.id_centro_costo}
+	</select>
+	<select id="retornaDocPorCuentaYCentroCostoNivel4Egreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+       	inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo
+       	inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta AND ccc.id_centro_costo=cc4.id_centro_costo_4
+       	
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and ccc.tipo_comportamiento_reporte1 = #{documentoGemp.tipo_comportamiento}
+        and ccc.id_cuenta = #{documentoGemp.id_cuenta}
+        and cc4.id_centro_costo_4 = #{documentoGemp.id_centro_costo}
+	</select>
+	
+	<select id="retornaDocPorCuentaYCentroCostoNivel1Ingreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+       	inner join centro_costo cc on cc.id_centro_costo = doc.id_centro_costo
+       	inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta AND ccc.id_centro_costo=cc.id_centro_costo
+       	
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and ccc.tipo_comportamiento_reporte1 = #{documentoGemp.tipo_comportamiento}
+        and ccc.id_cuenta = #{documentoGemp.id_cuenta}
+        and cc.id_centro_costo = #{documentoGemp.id_centro_costo}
+	</select>
+	<select id="retornaDocPorCuentaYCentroCostoNivel2Ingreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+       	inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = doc.id_centro_costo
+       	inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta AND ccc.id_centro_costo=cc2.id_centro_costo_2
+       	
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and ccc.tipo_comportamiento_reporte1 = #{documentoGemp.tipo_comportamiento}
+        and ccc.id_cuenta = #{documentoGemp.id_cuenta}
+        and cc2.id_centro_costo_2 = #{documentoGemp.id_centro_costo}
+	</select>
+	<select id="retornaDocPorCuentaYCentroCostoNivel3Ingreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+       	inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+       	inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta AND ccc.id_centro_costo=cc3.id_centro_costo_3
+       	
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and ccc.tipo_comportamiento_reporte1 = #{documentoGemp.tipo_comportamiento}
+        and ccc.id_cuenta = #{documentoGemp.id_cuenta}
+        and cc3.id_centro_costo_3 = #{documentoGemp.id_centro_costo}
+	</select>
+	<select id="retornaDocPorCuentaYCentroCostoNivel4Ingreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i, doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+       	inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo
+       	inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta AND ccc.id_centro_costo=cc4.id_centro_costo_4
+       	
+      	where doc.id_empresa = #{documentoGemp.id_empresa}
+        and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+        and ccc.tipo_comportamiento_reporte1 = #{documentoGemp.tipo_comportamiento}
+        and ccc.id_cuenta = #{documentoGemp.id_cuenta}
+        and cc4.id_centro_costo_4 = #{documentoGemp.id_centro_costo}
+	</select>
+	
+		<select id="retornaDocumentoFlujoFinancieroIngresosSemanal" resultMap="rmDocumentoGemp">
+		select doc.id_documento,doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+	
+		inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+		left join pagos_documento pd on doc.id_documento =  pd.id_documento
+		where   doc.id_empresa = #{documentoGemp.id_empresa}
+		and doc.id_cuenta = #{documentoGemp.id_cuenta}
+		and doc.id_centro_costo = #{documentoGemp.id_centro_costo}
+		and (i.fecha_estimada_cobro between #{documentoGemp.fechaFiltroPrimeraSem} and #{documentoGemp.fechaFiltroUltimaSem} 
+        		or pd.fecha_pago between #{documentoGemp.fechaFiltroPrimeraSem} and #{documentoGemp.fechaFiltroUltimaSem})
+		and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2} 
+		and ccc.niveles = #{documentoGemp.centro_costo_nivel}
+	</select>
+	
+	
+		<select id="retornaDocumentoFlujoFinancieroEgresoSemanal" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio,
+		pd.id_documento as id_documento_pd,pd.monto_pagado, pd.fecha_pago,pd.moneda,pd.moneda
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+	
+		inner join centro_costo_cuentas ccc on doc.id_cuenta = ccc.id_cuenta
+		left join pagos_documento pd on doc.id_documento =  pd.id_documento
+		where   doc.id_empresa = #{documentoGemp.id_empresa}
+		and doc.id_cuenta = #{documentoGemp.id_cuenta}
+		and doc.id_centro_costo = #{documentoGemp.id_centro_costo}
+		and (e.fecha_estimada_cobro between #{documentoGemp.fechaFiltroPrimeraSem} and #{documentoGemp.fechaFiltroUltimaSem} 
+        		or pd.fecha_pago between #{documentoGemp.fechaFiltroPrimeraSem} and #{documentoGemp.fechaFiltroUltimaSem})
+		and ccc.tipo_comportamiento_reporte2 = #{documentoGemp.centro_costo_cuentas.tipo_comportamiento_reporte2} 
+		and ccc.niveles = #{documentoGemp.centro_costo_nivel}
+	
+	</select>
+	
+	
+		<select id="listarDocumentosporIdcentroCostosIngreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+          <if test="documentoGemp.id_tipo_centro_costo == 1 || documentoGemp.id_tipo_centro_costo == 2">
+        	inner join centro_costo_cuentas ccc on doc.id_cuenta=ccc.id_cuenta
+		</if>
+    	where doc.id_empresa = #{documentoGemp.id_empresa} and  
+    	doc.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	<if test="documentoGemp.id_tipo_centro_costo == 5">
+        	and doc.id_cuenta IS NULL 
+		</if>
+		<if test="documentoGemp.id_tipo_centro_costo == 1 || documentoGemp.id_tipo_centro_costo == 2">
+		    	and ccc.tipo_comportamiento_reporte1=#{documentoGemp.tipo_comportamiento}        	
+		</if>
+		
+		and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+    	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+    	
+	</select>
+	<select id="listarDocumentosporIdcentroCostos2Ingreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+          <if test="documentoGemp.id_tipo_centro_costo == 1 || documentoGemp.id_tipo_centro_costo == 2">
+        	inner join centro_costo_cuentas ccc on doc.id_cuenta=ccc.id_cuenta
+		</if>
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = doc.id_centro_costo
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo  
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and c.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	<if test="documentoGemp.id_tipo_centro_costo == 5">
+        	and doc.id_cuenta IS NULL 
+		</if>
+		 <if test="documentoGemp.id_tipo_centro_costo == 1 || documentoGemp.id_tipo_centro_costo == 2">
+		    	and ccc.tipo_comportamiento_reporte1=#{documentoGemp.tipo_comportamiento}        	
+		</if>
+		
+		and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+    	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+    	
+	</select>
+	<select id="listarDocumentosporIdcentroCostos3Ingreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+             <if test="documentoGemp.id_tipo_centro_costo == 1 || documentoGemp.id_tipo_centro_costo == 2">
+        	inner join centro_costo_cuentas ccc on doc.id_cuenta=ccc.id_cuenta
+		</if>
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo 
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and c.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	<if test="documentoGemp.id_tipo_centro_costo == 5">
+        	and doc.id_cuenta IS NULL 
+		</if>
+		<if test="documentoGemp.id_tipo_centro_costo == 1 || documentoGemp.id_tipo_centro_costo == 2">
+		    	and ccc.tipo_comportamiento_reporte1=#{documentoGemp.tipo_comportamiento}        	
+		</if>
+		
+		and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+      	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+  
+	</select>
+	<select id="listarDocumentosporIdcentroCostos4Ingreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,i.id_ingreso, i.fecha_estimada_cobro as fecha_estimada_cobro_i,doc.total_pagado,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join ingreso i on doc.id_ingreso = i.id_ingreso
+         <if test="documentoGemp.id_tipo_centro_costo == 1 || documentoGemp.id_tipo_centro_costo == 2">
+        	inner join centro_costo_cuentas ccc on doc.id_cuenta=ccc.id_cuenta
+		</if>
+        inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = cc4.id_centro_costo_3
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and	c.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	<if test="documentoGemp.id_tipo_centro_costo == 5">
+        	and doc.id_cuenta IS NULL 
+		</if>
+		 <if test="documentoGemp.id_tipo_centro_costo == 1 || documentoGemp.id_tipo_centro_costo == 2">
+		    	and ccc.tipo_comportamiento_reporte1=#{documentoGemp.tipo_comportamiento}        	
+		</if>
+		
+		and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+      	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+  
+	</select>
+	
+	<select id="listarDocumentosporIdcentroCostosEgreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_cuentas ccc on doc.id_cuenta=ccc.id_cuenta
+    	where doc.id_empresa = #{documentoGemp.id_empresa} and  
+    	doc.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	 <if test="documentoGemp.tipo_comportamiento != 'null'">
+    		and ccc.tipo_comportamiento_reporte1=#{documentoGemp.tipo_comportamiento}
+		</if>
+		and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+    	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+	</select>
+	<select id="listarDocumentosporIdcentroCostos2Egreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_cuentas ccc on doc.id_cuenta=ccc.id_cuenta
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = doc.id_centro_costo
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo  
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and c.id_centro_costo = #{documentoGemp.id_centro_costo}
+    	 <if test="documentoGemp.tipo_comportamiento != 'null'">
+    		and ccc.tipo_comportamiento_reporte1=#{documentoGemp.tipo_comportamiento}
+		</if>
+				and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+    	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+    	
+	</select>
+	<select id="listarDocumentosporIdcentroCostos3Egreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+          inner join centro_costo_cuentas ccc on doc.id_cuenta=ccc.id_cuenta
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo 
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and c.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	 <if test="documentoGemp.tipo_comportamiento != 'null'">
+    		and ccc.tipo_comportamiento_reporte1=#{documentoGemp.tipo_comportamiento}
+		</if>
+				and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+      	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+  
+	</select>
+	<select id="listarDocumentosporIdcentroCostos4Egreso" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_cuentas ccc on doc.id_cuenta=ccc.id_cuenta
+        inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = cc4.id_centro_costo_3
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and	c.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	 <if test="documentoGemp.tipo_comportamiento != 'null'">
+    		and ccc.tipo_comportamiento_reporte1=#{documentoGemp.tipo_comportamiento}
+		</if>
+				and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+      	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+  
+	</select>
+	
+	
+		<select id="listarDocumentosporIdcentroCostosEgresoAnio" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+    	where doc.id_empresa = #{documentoGemp.id_empresa} and  
+    	doc.id_centro_costo = #{documentoGemp.id_centro_costo} 
+    	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+	</select>
+	<select id="listarDocumentosporIdcentroCostos2EgresoAnio" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = doc.id_centro_costo
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo  
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and cc2.id_centro_costo_2 = #{documentoGemp.id_centro_costo}
+
+    	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+    	
+	</select>
+	<select id="listarDocumentosporIdcentroCostos3EgresoAnio" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo 
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and cc3.id_centro_costo_3 = #{documentoGemp.id_centro_costo} 
+      	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+  
+	</select>
+	<select id="listarDocumentosporIdcentroCostos4EgresoAnio" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = cc4.id_centro_costo_3
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and	cc4.id_centro_costo_4 = #{documentoGemp.id_centro_costo} 
+      	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+  
+	</select>
+	
+	<select id="listarDocumentosporIdcentroCostosNIv1Gastos" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+    	where doc.id_empresa = #{documentoGemp.id_empresa} and  
+    	doc.id_centro_costo = #{documentoGemp.id_centro_costo} 
+		and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+    	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+	</select>
+	<select id="listarDocumentosporIdcentroCostosNIv2Gastos" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = doc.id_centro_costo
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo  
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and c.id_centro_costo = #{documentoGemp.id_centro_costo}
+				and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+    	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+    	
+	</select>
+	<select id="listarDocumentosporIdcentroCostosNIv3Gastos" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = doc.id_centro_costo
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo 
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and c.id_centro_costo = #{documentoGemp.id_centro_costo} 
+				and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+      	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+  
+	</select>
+	
+		<select id="listarDocumentosporIdcentroCostosNIv4Gastos" resultMap="rmDocumentoGemp">
+		select doc.subtotal_soles, doc.total_soles,e.id_egreso, e.fecha_estimada_cobro as fecha_estimada_cobro_e,doc.total_pagado,doc.fecha_documento,doc.cod_moneda,doc.tipo_cambio
+		from documento doc
+        inner join egreso e on doc.id_egreso = e.id_egreso
+        inner join centro_costo_4 cc4 on cc4.id_centro_costo_4 = doc.id_centro_costo
+        inner join centro_costo_3 cc3 on cc3.id_centro_costo_3 = cc4.id_centro_costo_3
+        inner join centro_costo_2 cc2 on cc2.id_centro_costo_2 = cc3.id_centro_costo_2
+        inner join centro_costo c on c.id_centro_costo = cc2.id_centro_costo
+    	where doc.id_empresa = #{documentoGemp.id_empresa} 
+    	and	c.id_centro_costo = #{documentoGemp.id_centro_costo} 
+
+				and date_part('month',doc.fecha_documento) = CAST(#{documentoGemp.periodo_mes} as integer) 
+      	and date_part('year',doc.fecha_documento) = CAST(#{documentoGemp.periodo_anno} as integer)
+  
+	</select>
+</mapper>

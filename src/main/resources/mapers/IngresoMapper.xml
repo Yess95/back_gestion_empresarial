@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ptech.gemp.mappers.IngresoMapper">
+
+	
+	<resultMap id="mringreso" type="com.ptech.gemp.domain._Ingreso">
+		<result property="id_ingreso" column="id_ingreso_i" />
+		<result property="id_empresa" column="id_empresa_i" />
+		<result property="tipo_cobro" column="tipo_cobro" />
+		<result property="cobro" column="cobro" />
+		<result property="cuenta_numero" column="cuenta_numero" />
+		<result property="fecha_estimada_cobro" column="fecha_estimada_cobro" />
+		<result property="fecha_real_cobro" column="fecha_real_cobro" />
+			<result property="fecha_estimada_cobro_dat" column="fecha_estimada_cobro" />
+		<result property="fecha_real_cobro_dat" column="fecha_real_cobro" />
+		<result property="descripcion" column="descripcion" />
+		<result property="cuenta_ingreso" column="cuenta_ingreso" />
+		<result property="total_registros" column="total_registros" />
+		<result property="razon_social" column="razon_social_cli" />
+		<result property="serie_comprobante" column="serie_comprobante_ingr" />
+		<result property="nro_comprobante" column="nro_comprobante_ingr" />
+		<association property="documento" javaType="com.ptech.gemp.domain.__DocumentoGemp"
+			column="id_ingreso" resultMap="rmDocumentogemp" />
+	 <collection property="lsFechasEstimadas" 
+			ofType="com.ptech.gemp.domain.FechaPago" column="id_ingreso" 
+			resultMap="rmFechasEstimadasPagos" javaType="ArrayList" />
+	</resultMap>
+	
+	<resultMap id="rmDocumentogemp" type="com.ptech.gemp.domain.__DocumentoGemp">
+		<result property="id_documento" column="id_documento" />
+	 	<result property="total_percepciones" column="total_percepciones" />
+ 		<result property="total_detracciones" column="total_detracciones" />
+		<result property="serie_comprobante" column="serie_comprobante_ingr" />
+		<result property="nro_comprobante" column="nro_comprobante_ingr" />
+		<result property="fecha_documento" column="fecha_documento" />
+	 	<result property="cod_moneda" column="cod_moneda" />
+		<result property="estado" column="estado" />
+	 	<result property="cod_tipo_documento" column="cod_tipo_documento" />
+		<result property="tipo_operacion" column="tipo_operacion" />
+		<result property="total_igv" column="total_igv" />
+	 	<result property="total_soles" column="total_soles" />
+		<result property="estado_pagado" column="estado_pagado" />
+		<result property="tipo_cambio" column="tipo_cambio" />
+	 	 <result property="descripcion" column="descripcion" />
+	 	<result property="id_ingreso" column="id_ingreso" />
+	 	<result property="id_cliente" column="id_cliente" />
+	 	<result property="subtotal_soles" column="subtotal_soles" />
+	 	<result property="monto_detraccion" column="monto_detraccion" />
+	 	<result property="monto_percepcion" column="monto_percepcion" />
+	 	<result property="monto_igv" column="monto_igv" />
+	 	<result property="fecha_pago_detraccion" column="fecha_pago_detraccion" />
+	  	<result property="total_pagado" column="total_pagado" />
+	  	<result property="id_centro_costo" column="id_centro_costo" />
+	  	<result property="subtotal_dolares" column="subtotal_dolares" />
+	  	<result property="total_dolares" column="total_dolares" />
+	  	<result property="descripcion_tipodoc" column="tipo_documento" />
+	   <association property="cliente" javaType="com.ptech.gemp.domain._Clientes"
+			column="id_cliente" resultMap="rmCliente" />
+	 	 <collection property="lsPagos" ofType="com.ptech.gemp.domain.__Pagos_documento"
+			column="id_documento" resultMap="rmPagosDocumento" javaType="ArrayList"/>
+			
+ 	</resultMap>
+ 	 
+	<resultMap id="rmPagosDocumento" type="com.ptech.gemp.domain.__Pagos_documento">
+		<result property="id_pagos_documento" column="id_pagos_documento" />
+		<result property="monto_pagado" column="monto_pagado" />
+		<result property="moneda" column="moneda" />
+		<result property="fecha_pago" column="fecha_pago" />
+ 	 </resultMap>
+ 
+	
+	<resultMap id="rmCliente" type="com.ptech.gemp.domain._Clientes">
+		<result property="id_cliente" column="id_cliente" />
+		<result property="id_empresa" column="id_empresa" />
+		<result property="tipo_doc" column="tipo_doc" />
+		<result property="nro_doc" column="ruc_cliente" />
+		<result property="razon_social" column="razon_social_cli" />
+		<result property="razon_comercial" column="razon_comercial" />
+		<result property="email" column="email" />
+		<result property="direccion_fiscal" column="direccion_fiscal" />
+		<result property="fijo" column="fijo" />
+		<result property="movil" column="movil" />
+		<result property="cuenta_detraccion" column="cuenta_detraccion" />
+		<result property="idubigeo" column="idubigeo" />
+	</resultMap>
+	
+	<resultMap id="rmCompany" type="com.ptech.gemp.domain._Company">
+		<result property="id_empresa" column="id_empresa" />
+		<result property="nro_documento_empresa" column="nro_documento_empresa" />
+		<result property="tipo_doc_empresa" column="tipo_doc_empresa" />
+		<result property="nombre_comercial_empresa" column="nombre_comercial_empresa" />
+		<result property="codigo_ubigeo_empresa" column="codigo_ubigeo_empresa" />
+		<result property="direccion_empresa" column="direccion_empresa" />
+		<result property="razon_social_empresa" column="razon_social_empresa" />
+		<result property="usuario_sol_empresa" column="usuario_sol_empresa" />
+		<result property="pass_sol_empresa" column="pass_sol_empresa" />
+		<result property="pass_firma_empresa" column="pass_firma_empresa" />
+		<result property="idubigeo" column="idubigeo" />
+	</resultMap>
+	
+	<resultMap id="rmFechasEstimadasPagos" type="com.ptech.gemp.domain.FechaPago">
+		<result property="id_fecha_pago" column="id_fecha_pago" />
+		<result property="fecha_operacion" column="fecha_operacion_fp" />
+		<result property="fecha_estimada" column="fecha_estimada_fp" />
+		<result property="fecha_estimada_dat" column="fecha_estimada_fp" />
+				<result property="estado" column="estado_fp" />
+	</resultMap>
+
+	<select id="listarIngreso" resultMap="mringreso">
+	SELECT i.id_ingreso as id_ingreso_i,i.id_empresa as id_empresa_i, 
+		i.tipo_cobro,i.cobro,i.cuenta_numero,i.fecha_estimada_cobro, 
+		i.fecha_real_cobro,i.descripcion,i.cuenta_ingreso, 
+		doc.id_documento,doc.total_soles,doc.total_percepciones,doc.total_dolares,doc.subtotal_dolares, 
+		doc.total_detracciones,doc.subtotal_soles,doc.serie_comprobante as serie_comprobante_ingr,
+		doc.nro_comprobante as nro_comprobante_ingr,doc.fecha_documento,doc.cod_moneda,doc.estado,
+		doc.descripcion,doc.cod_tipo_documento,
+		doc.tipo_operacion, doc.cod_moneda, doc.total_igv,doc.estado_pagado,
+		doc.fecha_registro,doc.id_cliente,doc.monto_detraccion,doc.monto_percepcion,
+		doc.fecha_pago_detraccion,doc.monto_igv,doc.total_pagado,doc.tipo_cambio ,
+		pd.monto_pagado,pd.moneda,pd.fecha_pago ,pd.id_pagos_documento,
+		c.razon_social as razon_social_cli,c.razon_comercial,fp.id_fecha_pago ,
+		fp.estado as estado_fp, fp.fecha_estimada as fecha_estimada_fp , fp.fecha_operacion as fecha_operacion_fp 
+		FROM ingreso i
+		left JOIN documento doc on i.id_ingreso = doc.id_ingreso 
+		left JOIN pagos_documento pd on   doc.id_documento=pd.id_documento  
+		left JOIN cliente c on    doc.id_cliente =c.id_cliente 
+		left JOIN fecha_pago fp on i.id_ingreso=fp.id_operacion  and fp.operacion='INGRESO'  
+	 	WHERE i.id_empresa=#{ingreso.id_empresa} 
+ 
+	</select>
+	
+		<select id="listarIngresoPorCentroCosto" resultMap="mringreso">
+	SELECT i.id_ingreso as id_ingreso_i,i.id_empresa as id_empresa_i,
+		i.tipo_cobro,i.cobro,i.cuenta_numero,i.fecha_estimada_cobro,
+		i.fecha_real_cobro,i.descripcion,i.cuenta_ingreso,
+		doc.id_documento,doc.total_soles,doc.total_percepciones,doc.id_centro_costo,
+		doc.total_detracciones,doc.subtotal_soles,doc.serie_comprobante as serie_comprobante_ingr,doc.total_dolares,doc.subtotal_dolares,
+		doc.nro_comprobante as nro_comprobante_ingr,doc.fecha_documento,doc.cod_moneda,doc.estado,
+		doc.descripcion,doc.cod_tipo_documento,
+		doc.tipo_operacion, doc.cod_moneda, doc.total_igv,doc.estado_pagado,
+		doc.fecha_registro,doc.id_cliente,doc.monto_detraccion,doc.monto_percepcion,
+		doc.fecha_pago_detraccion,doc.monto_igv,doc.total_pagado,doc.tipo_cambio,
+		pd.monto_pagado,pd.moneda,pd.fecha_pago ,pd.id_pagos_documento,
+		c.razon_social as razon_social_cli,c.razon_comercial , fp.id_fecha_pago ,
+		fp.estado as estado_fp, fp.fecha_estimada as fecha_estimada_fp , fp.fecha_operacion as fecha_operacion_fp 
+		FROM ingreso i
+	     left JOIN documento doc on i.id_ingreso = doc.id_ingreso 
+		left JOIN pagos_documento pd on   doc.id_documento=pd.id_documento  
+		 left JOIN cliente c on    doc.id_cliente =c.id_cliente 
+		 left JOIN fecha_pago fp on i.id_ingreso=fp.id_operacion and fp.operacion='INGRESO'  
+	  	WHERE i.id_centro_costo=#{ingreso.id_centro_costo} 
+	  	order by i.id_ingreso 
+	  	<if test="ingreso.offset !=null and ingreso.limit != null">
+			offset #{ingreso.offset} limit #{ingreso.limit}
+		</if>
+		
+ 
+	</select>
+	
+		<select id="retornaTotalEgresosPorCC" resultMap="mringreso">
+	SELECT count(i.id_ingreso) as total_registros  
+		FROM ingreso i
+	     left JOIN documento doc on i.id_ingreso = doc.id_ingreso 
+		left JOIN pagos_documento pd on   doc.id_documento=pd.id_documento  
+		 left JOIN cliente c on    doc.id_cliente =c.id_cliente 
+		 left JOIN fecha_pago fp on i.id_ingreso=fp.id_operacion and fp.operacion='INGRESO'  
+	  	WHERE i.id_centro_costo=#{ingreso.id_centro_costo} 
+ 
+	</select>
+	
+	
+	
+	
+	
+	<select id="listarIngresosPorCobrar" resultMap="mringreso">
+	SELECT i.id_ingreso as id_ingreso_i,i.id_empresa as id_empresa_i,
+		i.tipo_cobro,i.cobro,i.cuenta_numero,i.fecha_estimada_cobro,
+		i.fecha_real_cobro,i.descripcion,i.cuenta_ingreso,
+		doc.id_documento,doc.total_soles,doc.total_percepciones,doc.total_dolares,doc.subtotal_dolares,
+		doc.total_detracciones,doc.subtotal_soles,doc.serie_comprobante as serie_comprobante_ingr,
+		doc.nro_comprobante as nro_comprobante_ingr,doc.fecha_documento,doc.cod_moneda,doc.estado,
+		doc.descripcion,doc.cod_tipo_documento,
+		doc.tipo_operacion, doc.cod_moneda, doc.total_igv,doc.estado_pagado,doc.tipo_cambio,
+		doc.fecha_registro,doc.id_cliente,doc.monto_detraccion,doc.monto_percepcion,
+		doc.fecha_pago_detraccion,doc.monto_igv,doc.total_pagado,  
+ 		c.razon_social as razon_social_cli,c.razon_comercial,fp.id_fecha_pago ,
+		fp.estado as estado_fp, fp.fecha_estimada as fecha_estimada_fp , fp.fecha_operacion as fecha_operacion_fp,
+		st.descripcion as tipo_documento,
+		c.nro_doc as ruc_cliente, doc.tipo_cambio, doc.cod_moneda, doc.total_dolares
+		FROM ingreso i
+		left JOIN documento doc on i.id_ingreso = doc.id_ingreso 
+		LEFT join sutipodocumento st on doc.cod_tipo_documento = st.codigosunat
+ 		left JOIN cliente c on    doc.id_cliente =c.id_cliente 
+		left JOIN fecha_pago fp on i.id_ingreso=fp.id_operacion  and fp.operacion='INGRESO'  
+	 	WHERE i.id_empresa=#{ingreso.id_empresa}  and i.cobro!='SI'  
+		order by fp.fecha_operacion asc  
+ 
+	</select>
+</mapper>

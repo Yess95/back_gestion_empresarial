@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Configuración de logback para tests - solo consola, sin base de datos -->
+    
+    <appender name="stdout" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %highlight(%-5level) [%10thread] %cyan(%-40logger{36}) - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Nivel de log para tests -->
+    <root level="INFO">
+        <appender-ref ref="stdout" />
+    </root>
+    
+    <!-- Reducir ruido de logs de Spring durante tests -->
+    <logger name="org.springframework" level="WARN"/>
+    <logger name="org.apache.ibatis" level="WARN"/>
+    <logger name="com.zaxxer.hikari" level="WARN"/>
+    
+    <!-- Logs de la aplicación en modo DEBUG para tests -->
+    <logger name="com.ptech.gemp" level="DEBUG"/>
+</configuration>
